@@ -1,0 +1,1 @@
+"""Prompt Magic application package."""

@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Prompt Magic</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+
+      --bg-light: #f6f7f9;
+      --surface-light: #ffffff;
+      --surface-subtle-light: #eef1f5;
+      --text-light: #16181d;
+      --muted-light: #4b5563;
+      --border-light: #9ca3af;
+      --border-subtle-light: #d1d5db;
+      --accent-light: #1d4ed8;
+      --accent-hover-light: #1e40af;
+      --accent-text-light: #ffffff;
+      --error-text-light: #b91c1c;
+      --error-bg-light: #fef2f2;
+      --error-border-light: #dc2626;
+      --info-text-light: #1e3a8a;
+      --info-bg-light: #eff6ff;
+      --info-border-light: #3b82f6;
+      --tag-bg-light: #e5e7eb;
+
+      --bg-dark: #101216;
+      --surface-dark: #181b22;
+      --surface-subtle-dark: #222631;
+      --text-dark: #f3f4f6;
+      --muted-dark: #b4bcc8;
+      --border-dark: #6b7280;
+      --border-subtle-dark: #343b4a;
+      --accent-dark: #60a5fa;
+      --accent-hover-dark: #93c5fd;
+      --accent-text-dark: #0b1120;
+      --error-text-dark: #fca5a5;
+      --error-bg-dark: #2d1619;
+      --error-border-dark: #f87171;
+      --info-text-dark: #bfdbfe;
+      --info-bg-dark: #172554;
+      --info-border-dark: #60a5fa;
+      --tag-bg-dark: #2a303d;
+
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --surface-subtle: var(--surface-subtle-light);
+      --text: var(--text-light);
+      --muted: var(--muted-light);
+      --border: var(--border-light);
+      --border-subtle: var(--border-subtle-light);
+      --accent: var(--accent-light);
+      --accent-hover: var(--accent-hover-light);
+      --accent-text: var(--accent-text-light);
+      --error-text: var(--error-text-light);
+      --error-bg: var(--error-bg-light);
+      --error-border: var(--error-border-light);
+      --info-text: var(--info-text-light);
+      --info-bg: var(--info-bg-light);
+      --info-border: var(--info-border-light);
+      --tag-bg: var(--tag-bg-light);
+
+      --radius: 10px;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+
+      accent-color: var(--accent);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --surface-subtle: var(--surface-subtle-dark);
+        --text: var(--text-dark);
+        --muted: var(--muted-dark);
+        --border: var(--border-dark);
+        --border-subtle: var(--border-subtle-dark);
+        --accent: var(--accent-dark);
+        --accent-hover: var(--accent-hover-dark);
+        --accent-text: var(--accent-text-dark);
+        --error-text: var(--error-text-dark);
+        --error-bg: var(--error-bg-dark);
+        --error-border: var(--error-border-dark);
+        --info-text: var(--info-text-dark);
+        --info-bg: var(--info-bg-dark);
+        --info-border: var(--info-border-dark);
+        --tag-bg: var(--tag-bg-dark);
+      }
+    }
+
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --surface-subtle: light-dark(var(--surface-subtle-light), var(--surface-subtle-dark));
+        --text: light-dark(var(--text-light), var(--text-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --border-subtle: light-dark(var(--border-subtle-light), var(--border-subtle-dark));
+        --accent: light-dark(var(--accent-light), var(--accent-dark));
+        --accent-hover: light-dark(var(--accent-hover-light), var(--accent-hover-dark));
+        --accent-text: light-dark(var(--accent-text-light), var(--accent-text-dark));
+        --error-text: light-dark(var(--error-text-light), var(--error-text-dark));
+        --error-bg: light-dark(var(--error-bg-light), var(--error-bg-dark));
+        --error-border: light-dark(var(--error-border-light), var(--error-border-dark));
+        --info-text: light-dark(var(--info-text-light), var(--info-text-dark));
+        --info-bg: light-dark(var(--info-bg-light), var(--info-bg-dark));
+        --info-border: light-dark(var(--info-border-light), var(--info-border-dark));
+        --tag-bg: light-dark(var(--tag-bg-light), var(--tag-bg-dark));
+      }
+    }
+
+    html {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+      background-color: var(--bg);
+      color: var(--text);
+    }
+
+    body {
+      margin: 0;
+      min-block-size: 100dvh;
+      padding-block: 1.25rem 2.5rem;
+      padding-inline: 1rem;
+    }
+
+    main {
+      max-inline-size: 48rem;
+      margin-inline: auto;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    header h1 {
+      margin: 0 0 0.25rem;
+      font-size: clamp(1.5rem, 1.2rem + 1.5vw, 2rem);
+      line-height: 1.2;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius);
+      padding: var(--space-lg);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .field + .field {
+      margin-block-start: var(--space-md);
+    }
+
+    label {
+      font-weight: 600;
+    }
+
+    .hint {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    textarea,
+    input[type="text"],
+    select {
+      font: inherit;
+      font-size: max(1rem, 1em);
+      color: var(--text);
+      background-color: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 0.7rem 0.8rem;
+      inline-size: 100%;
+      box-sizing: border-box;
+    }
+
+    textarea {
+      min-block-size: 7.5rem;
+      resize: vertical;
+    }
+
+    input[type="text"],
+    select {
+      min-block-size: 48px;
+    }
+
+    :where(textarea, input, select, button):focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    :is(textarea, input):user-invalid {
+      border-color: var(--error-border);
+    }
+
+    .controls-row {
+      margin-block-start: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: var(--space-md);
+    }
+
+    .mode-group {
+      flex: 1 1 12rem;
+      min-inline-size: 0;
+    }
+
+    .button-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    button {
+      font: inherit;
+      font-weight: 600;
+      min-block-size: 48px;
+      min-inline-size: 48px;
+      padding-inline: 1.15rem;
+      padding-block: 0.65rem;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background-color: var(--surface-subtle);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    button.primary {
+      background-color: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    button.primary:hover:not(:disabled) {
+      background-color: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    button:hover:not(:disabled):not(.primary) {
+      border-color: var(--text);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+
+    .banner {
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      border: 1.5px solid var(--border);
+      display: flex;
+      gap: 0.6rem;
+      align-items: flex-start;
+    }
+
+    .banner.error {
+      background-color: var(--error-bg);
+      border-color: var(--error-border);
+      color: var(--error-text);
+    }
+
+    .banner.info {
+      background-color: var(--info-bg);
+      border-color: var(--info-border);
+      color: var(--info-text);
+    }
+
+    .loading-box {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .loading-box progress {
+      inline-size: 100%;
+      block-size: 0.6rem;
+    }
+
+    .result-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-block-end: var(--space-md);
+    }
+
+    .result-header h2 {
+      margin: 0;
+      font-size: 1.2rem;
+    }
+
+    .tag-list {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      flex-wrap: balance;
+      gap: 0.5rem;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      background-color: var(--tag-bg);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    .prompt-output {
+      margin: 0;
+      padding: 1rem;
+      border-radius: 8px;
+      background-color: var(--surface-subtle);
+      border: 1px solid var(--border-subtle);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.95rem;
+      line-height: 1.55;
+    }
+
+    .assumptions-block {
+      margin-block-start: var(--space-md);
+    }
+
+    .assumptions-block h3 {
+      margin: 0 0 0.4rem;
+      font-size: 1rem;
+    }
+
+    .assumptions-block ul {
+      margin: 0;
+      padding-inline-start: 1.25rem;
+    }
+
+    .clarify-form {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .clarify-form h2 {
+      margin: 0;
+      font-size: 1.15rem;
+    }
+
+    .loading-text {
+      margin: 0;
+    }
+
+    .passthrough-banner {
+      margin-block-end: var(--space-md);
+    }
+
+    .clarify-hint {
+      margin: 0;
+    }
+
+    .meta-line {
+      margin-block: 0.9rem 0;
+    }
+
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    @media (pointer: coarse) {
+      button,
+      input[type="text"],
+      select {
+        min-block-size: 52px;
+      }
+    }
+
+    @media (forced-colors: active) {
+      .card,
+      .banner,
+      .prompt-output,
+      .tag {
+        border: 1px solid CanvasText;
+      }
+      button.primary {
+        border: 2px solid ButtonText;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Prompt Magic</h1>
+      <p>Turn a rough query into a clear, structured prompt without answering it.</p>
+    </header>
+
+    <section class="card" aria-labelledby="input-heading">
+      <h2 id="input-heading" class="visually-hidden">Enter your query</h2>
+      <form id="improve-form" novalidate>
+        <div class="field">
+          <label for="query">Your rough query</label>
+          <span id="query-hint" class="hint">Up to 4,000 characters. Simple lookups pass through as is.</span>
+          <textarea
+            id="query"
+            name="query"
+            maxlength="4000"
+            aria-describedby="query-hint"
+            placeholder="e.g. write about climate change"
+            required
+          ></textarea>
+          <div class="meta-row">
+            <span id="char-count">0 / 4000</span>
+            <span>Press Ctrl+Enter (or Cmd+Enter) to improve</span>
+          </div>
+        </div>
+
+        <div class="controls-row">
+          <div class="field mode-group">
+            <label for="mode">Mode</label>
+            <select id="mode" name="mode">
+              <option value="default">Default</option>
+              <option value="concise">Concise</option>
+              <option value="detailed">Detailed</option>
+              <option value="coding">Coding</option>
+              <option value="research">Research</option>
+            </select>
+          </div>
+          <div class="button-group">
+            <button type="button" id="restore-btn" hidden>Restore original</button>
+            <button type="submit" id="improve-btn" class="primary">Improve</button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <div id="error-banner" class="banner error" role="alert" hidden>
+      <span aria-hidden="true">⚠</span>
+      <span id="error-text"></span>
+    </div>
+
+    <section id="loading-panel" class="card loading-box" hidden aria-label="Loading">
+      <progress aria-label="Improving prompt"></progress>
+      <p class="loading-text">Improving your prompt… Free-tier API rate limits apply, so calls may take a moment.</p>
+    </section>
+
+    <section id="clarify-panel" class="card" hidden aria-labelledby="clarify-heading">
+      <form id="clarify-form" class="clarify-form" novalidate>
+        <h2 id="clarify-heading">A few quick questions</h2>
+        <p class="hint clarify-hint">Your request could mean a few different things. Answer any that help, then continue.</p>
+        <div id="questions-container"></div>
+        <div class="button-group">
+          <button type="submit" id="continue-btn" class="primary">Continue</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="result-panel" class="card" hidden aria-labelledby="result-heading">
+      <div class="result-header">
+        <h2 id="result-heading">Improved prompt</h2>
+        <button type="button" id="copy-btn">Copy</button>
+      </div>
+
+      <div id="passthrough-note" class="banner info passthrough-banner" hidden>
+        <span aria-hidden="true">ℹ</span>
+        <span>Your query was already clear, so it was left as is.</span>
+      </div>
+
+      <ul id="analysis-tags" class="tag-list" aria-label="Query analysis" hidden></ul>
+
+      <pre id="improved-output" class="prompt-output"></pre>
+
+      <div id="assumptions-block" class="assumptions-block" hidden>
+        <h3>Assumptions made</h3>
+        <ul id="assumptions-list"></ul>
+      </div>
+
+      <p id="meta-line" class="hint meta-line" hidden></p>
+    </section>
+
+    <div id="live-announcer" class="visually-hidden" aria-live="polite"></div>
+  </main>
+
+  <script>
+    (() => {
+      const form = document.getElementById("improve-form");
+      const queryEl = document.getElementById("query");
+      const modeEl = document.getElementById("mode");
+      const charCountEl = document.getElementById("char-count");
+      const improveBtn = document.getElementById("improve-btn");
+      const restoreBtn = document.getElementById("restore-btn");
+
+      const errorBanner = document.getElementById("error-banner");
+      const errorText = document.getElementById("error-text");
+      const loadingPanel = document.getElementById("loading-panel");
+
+      const clarifyPanel = document.getElementById("clarify-panel");
+      const clarifyForm = document.getElementById("clarify-form");
+      const questionsContainer = document.getElementById("questions-container");
+      const continueBtn = document.getElementById("continue-btn");
+
+      const resultPanel = document.getElementById("result-panel");
+      const passthroughNote = document.getElementById("passthrough-note");
+      const analysisTags = document.getElementById("analysis-tags");
+      const improvedOutput = document.getElementById("improved-output");
+      const assumptionsBlock = document.getElementById("assumptions-block");
+      const assumptionsList = document.getElementById("assumptions-list");
+      const metaLine = document.getElementById("meta-line");
+      const copyBtn = document.getElementById("copy-btn");
+      const announcer = document.getElementById("live-announcer");
+
+      let backupOriginalQuery = null;
+      let pendingClarifyQuery = null;
+      let pendingQuestions = [];
+      let copyResetTimer = null;
+
+      function announce(msg) {
+        announcer.textContent = "";
+        window.setTimeout(() => {
+          announcer.textContent = msg;
+        }, 30);
+      }
+
+      function updateCharCount() {
+        charCountEl.textContent = `${queryEl.value.length} / 4000`;
+      }
+
+      function setError(message) {
+        if (!message) {
+          errorBanner.hidden = true;
+          errorText.textContent = "";
+          return;
+        }
+        errorText.textContent = message;
+        errorBanner.hidden = false;
+      }
+
+      function setLoading(isLoading) {
+        loadingPanel.hidden = !isLoading;
+        improveBtn.disabled = isLoading;
+        continueBtn.disabled = isLoading;
+      }
+
+      function syncRestoreButton() {
+        restoreBtn.hidden = backupOriginalQuery === null;
+      }
+
+      function hideResults() {
+        resultPanel.hidden = true;
+        clarifyPanel.hidden = true;
+        passthroughNote.hidden = true;
+        analysisTags.hidden = true;
+        assumptionsBlock.hidden = true;
+        metaLine.hidden = true;
+      }
+
+      function renderTags(analysis) {
+        analysisTags.textContent = "";
+        if (!analysis) {
+          analysisTags.hidden = true;
+          return;
+        }
+        const pairs = [
+          `Task: ${analysis.task_type}`,
+          `Complexity: ${analysis.complexity}`,
+          `Ambiguity: ${analysis.ambiguity}`,
+        ];
+        for (const label of pairs) {
+          const li = document.createElement("li");
+          li.className = "tag";
+          li.textContent = label;
+          analysisTags.appendChild(li);
+        }
+        analysisTags.hidden = false;
+      }
+
+      function renderAssumptions(assumptions) {
+        assumptionsList.textContent = "";
+        if (!Array.isArray(assumptions) || assumptions.length === 0) {
+          assumptionsBlock.hidden = true;
+          return;
+        }
+        for (const item of assumptions) {
+          const li = document.createElement("li");
+          li.textContent = item;
+          assumptionsList.appendChild(li);
+        }
+        assumptionsBlock.hidden = false;
+      }
+
+      function renderClarification(query, questions) {
+        pendingClarifyQuery = query;
+        pendingQuestions = questions;
+        questionsContainer.textContent = "";
+
+        questions.forEach((qText, idx) => {
+          const wrapper = document.createElement("div");
+          wrapper.className = "field";
+
+          const inputId = `clarify-answer-${idx}`;
+          const label = document.createElement("label");
+          label.setAttribute("for", inputId);
+          label.textContent = qText;
+
+          const input = document.createElement("input");
+          input.type = "text";
+          input.id = inputId;
+          input.name = inputId;
+          input.autocomplete = "off";
+
+          wrapper.appendChild(label);
+          wrapper.appendChild(input);
+          questionsContainer.appendChild(wrapper);
+        });
+
+        clarifyPanel.hidden = false;
+        resultPanel.hidden = true;
+        const firstInput = questionsContainer.querySelector("input");
+        if (firstInput) firstInput.focus();
+      }
+
+      function formatErrorMessage(status, data) {
+        if (status === 400) {
+          return "Please enter a query before clicking Improve.";
+        }
+        if (status === 413) {
+          return "Your query is over 4,000 characters. Please shorten it and try again.";
+        }
+        if (status === 429) {
+          const wait = data && data.retry_after_seconds ? ` Wait about ${data.retry_after_seconds} seconds.` : "";
+          return `You are sending requests too quickly.${wait}`;
+        }
+        if (status === 503) {
+          const wait = data && data.retry_after_seconds
+            ? ` Please wait about ${data.retry_after_seconds} seconds and try again.`
+            : " Please wait a minute and try again.";
+          return `All AI providers are temporarily busy or out of daily quota.${wait}`;
+        }
+        if (data && typeof data.detail === "string" && data.detail.trim()) {
+          return data.detail;
+        }
+        return "Something went wrong while improving your prompt. Please try again.";
+      }
+
+      async function sendImprove(query, answers = null) {
+        setError("");
+        hideResults();
+        setLoading(true);
+
+        try {
+          const payload = {
+            query,
+            mode: modeEl.value,
+          };
+          if (answers !== null) {
+            payload.answers = answers;
+          }
+
+          const response = await fetch("/improve", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+
+          let data = null;
+          try {
+            data = await response.json();
+          } catch {
+            data = null;
+          }
+
+          if (!response.ok) {
+            setError(formatErrorMessage(response.status, data));
+            return;
+          }
+
+          if (data.status === "needs_clarification") {
+            backupOriginalQuery = query;
+            syncRestoreButton();
+            renderClarification(query, data.questions || []);
+            announce("Clarifying questions are ready.");
+            return;
+          }
+
+          backupOriginalQuery = query;
+          syncRestoreButton();
+          improvedOutput.textContent = data.improved_prompt || "";
+
+          if (data.status === "passthrough") {
+            passthroughNote.hidden = false;
+            renderTags(null);
+            renderAssumptions([]);
+            metaLine.hidden = true;
+            announce("Query passed through unchanged.");
+          } else {
+            passthroughNote.hidden = true;
+            renderTags(data.analysis);
+            renderAssumptions(data.assumptions);
+            if (data.meta) {
+              const cacheLabel = data.meta.cached ? "cached" : "live";
+              metaLine.textContent = `Provider: ${data.meta.provider} (${data.meta.model}) · ${cacheLabel} · prompt ${data.meta.prompt_version}`;
+              metaLine.hidden = false;
+            }
+            announce("Improved prompt is ready.");
+          }
+
+          copyBtn.textContent = "Copy";
+          resultPanel.hidden = false;
+        } catch {
+          setError("Could not reach the local server. Check that uvicorn is running and try again.");
+        } finally {
+          setLoading(false);
+        }
+      }
+
+      queryEl.addEventListener("input", () => {
+        updateCharCount();
+        setError("");
+        // Editing the query after an improvement retires the saved original backup.
+        if (backupOriginalQuery !== null) {
+          backupOriginalQuery = null;
+          syncRestoreButton();
+        }
+      });
+
+      queryEl.addEventListener("keydown", (e) => {
+        if (e.isComposing) return;
+        if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+          e.preventDefault();
+          form.requestSubmit();
+        }
+      });
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const raw = queryEl.value;
+        if (!raw.trim()) {
+          setError("Please enter a query before clicking Improve.");
+          queryEl.focus();
+          return;
+        }
+        if (raw.length > 4000) {
+          setError("Your query is over 4,000 characters. Please shorten it and try again.");
+          queryEl.focus();
+          return;
+        }
+        sendImprove(raw);
+      });
+
+      clarifyForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (!pendingClarifyQuery) return;
+        const lines = [];
+        pendingQuestions.forEach((qText, idx) => {
+          const input = document.getElementById(`clarify-answer-${idx}`);
+          const ans = input ? input.value.trim() : "";
+          if (ans) {
+            lines.push(`Q: ${qText}\nA: ${ans}`);
+          }
+        });
+        const combined = lines.length > 0 ? lines.join("\n\n") : "No extra preferences; use reasonable assumptions.";
+        sendImprove(pendingClarifyQuery, combined);
+      });
+
+      restoreBtn.addEventListener("click", () => {
+        if (backupOriginalQuery === null) return;
+        queryEl.value = backupOriginalQuery;
+        updateCharCount();
+        setError("");
+        queryEl.focus();
+        announce("Original query restored.");
+      });
+
+      copyBtn.addEventListener("click", async () => {
+        const text = improvedOutput.textContent || "";
+        if (!text) return;
+        let copied = false;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try {
+            await navigator.clipboard.writeText(text);
+            copied = true;
+          } catch {
+            copied = false;
+          }
+        }
+        if (!copied) {
+          const helper = document.createElement("textarea");
+          helper.value = text;
+          helper.setAttribute("readonly", "");
+          helper.className = "visually-hidden";
+          document.body.appendChild(helper);
+          helper.select();
+          copied = document.execCommand("copy");
+          helper.remove();
+        }
+
+        if (copied) {
+          copyBtn.textContent = "Copied!";
+          announce("Improved prompt copied to clipboard.");
+          if (copyResetTimer) window.clearTimeout(copyResetTimer);
+          copyResetTimer = window.setTimeout(() => {
+            copyBtn.textContent = "Copy";
+          }, 2000);
+        } else {
+          setError("Could not copy automatically. Please select and copy the text manually.");
+        }
+      });
+
+      updateCharCount();
+    })();
+  </script>
+</body>
+</html>

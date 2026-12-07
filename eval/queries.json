@@ -1,0 +1,184 @@
+[
+  {
+    "id": "q01",
+    "category": "simple_factual",
+    "expected_gate": "passthrough",
+    "query": "What is the capital of France?"
+  },
+  {
+    "id": "q02",
+    "category": "simple_factual",
+    "expected_gate": "passthrough",
+    "query": "What is the boiling point of water in Celsius at sea level?"
+  },
+  {
+    "id": "q03",
+    "category": "simple_factual",
+    "expected_gate": "passthrough",
+    "query": "Who wrote Pride and Prejudice?"
+  },
+  {
+    "id": "q04",
+    "category": "simple_factual",
+    "expected_gate": "passthrough",
+    "query": "Define idempotency in HTTP APIs in two sentences."
+  },
+  {
+    "id": "q05",
+    "category": "writing",
+    "expected_gate": "improve",
+    "query": "write about climate change"
+  },
+  {
+    "id": "q06",
+    "category": "writing",
+    "expected_gate": "improve",
+    "query": "draft an email apologizing to a customer for a delayed shipment"
+  },
+  {
+    "id": "q07",
+    "category": "writing",
+    "expected_gate": "improve",
+    "query": "write a blog post about remote work burnout"
+  },
+  {
+    "id": "q08",
+    "category": "writing",
+    "expected_gate": "improve",
+    "query": "linkedin post about finishing my first software engineering internship"
+  },
+  {
+    "id": "q09",
+    "category": "coding",
+    "expected_gate": "improve",
+    "query": "make my python code faster"
+  },
+  {
+    "id": "q10",
+    "category": "coding",
+    "expected_gate": "improve",
+    "query": "how do i fix cors error in fastapi"
+  },
+  {
+    "id": "q11",
+    "category": "coding",
+    "expected_gate": "improve",
+    "query": "write a sql query to find duplicate user emails"
+  },
+  {
+    "id": "q12",
+    "category": "coding",
+    "expected_gate": "improve",
+    "query": "build a retry decorator in python with backoff"
+  },
+  {
+    "id": "q13",
+    "category": "research",
+    "expected_gate": "improve",
+    "query": "what are the pros and cons of nuclear energy vs solar right now"
+  },
+  {
+    "id": "q14",
+    "category": "research",
+    "expected_gate": "improve",
+    "query": "compare sqlite vs duckdb for local analytics"
+  },
+  {
+    "id": "q15",
+    "category": "research",
+    "expected_gate": "improve",
+    "query": "is intermittent fasting actually effective according to recent studies"
+  },
+  {
+    "id": "q16",
+    "category": "learning",
+    "expected_gate": "improve",
+    "query": "explain recursion to me"
+  },
+  {
+    "id": "q17",
+    "category": "learning",
+    "expected_gate": "improve",
+    "query": "teach me git rebase vs merge without confusing jargon"
+  },
+  {
+    "id": "q18",
+    "category": "learning",
+    "expected_gate": "improve",
+    "query": "why does 0.1 + 0.2 not equal 0.3 in javascript and python"
+  },
+  {
+    "id": "q19",
+    "category": "planning",
+    "expected_gate": "improve",
+    "query": "plan a 3 day trip to Kyoto on a budget"
+  },
+  {
+    "id": "q20",
+    "category": "planning",
+    "expected_gate": "improve",
+    "query": "make a 4 week study plan for backend system design interviews"
+  },
+  {
+    "id": "q21",
+    "category": "data",
+    "expected_gate": "improve",
+    "query": "analyze why our saas churn went up last month"
+  },
+  {
+    "id": "q22",
+    "category": "data",
+    "expected_gate": "improve",
+    "query": "how should i clean a messy csv with missing dates and duplicate rows"
+  },
+  {
+    "id": "q23",
+    "category": "already_good",
+    "expected_gate": "passthrough",
+    "query": "Act as a senior backend engineer. Review a FastAPI endpoint that accepts a CSV upload (max 5 MB), validates email and ISO date columns, and returns row-level JSON errors. List the top 5 validation and security edge cases with concise fixes in a bulleted checklist."
+  },
+  {
+    "id": "q24",
+    "category": "already_good",
+    "expected_gate": "passthrough",
+    "query": "Compare TCP and UDP in a 4-row Markdown table with columns for Reliability, Ordering, Header Overhead, and Typical Use Cases. Keep each cell under 10 words."
+  },
+  {
+    "id": "q25",
+    "category": "ambiguous",
+    "expected_gate": "clarify",
+    "query": "help me prepare for tomorrow",
+    "sample_answers": "I have a 45-minute backend engineering job interview tomorrow morning and 3 hours tonight to review."
+  },
+  {
+    "id": "q26",
+    "category": "ambiguous",
+    "expected_gate": "clarify",
+    "query": "fix my code it keeps crashing",
+    "sample_answers": "It is a Python CLI script that reads a 2 GB JSON file into memory and crashes with MemoryError."
+  },
+  {
+    "id": "q27",
+    "category": "hinglish",
+    "expected_gate": "improve",
+    "query": "mujhe Python mein ek web scraper banana hai beginners ke liye samjhao"
+  },
+  {
+    "id": "q28",
+    "category": "hinglish",
+    "expected_gate": "improve",
+    "query": "meri website bahut slow load ho rahi hai, speed kaise badhaun"
+  },
+  {
+    "id": "q29",
+    "category": "hindi",
+    "expected_gate": "improve",
+    "query": "डेटा एनालिस्ट की नौकरी के लिए एक अच्छी सी कवर लेटर लिखने में मदद करो"
+  },
+  {
+    "id": "q30",
+    "category": "hinglish",
+    "expected_gate": "improve",
+    "query": "chai aur coffee mein se roz peene ke liye health ke hisab se kya better hai"
+  }
+]
