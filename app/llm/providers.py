@@ -79,6 +79,7 @@ class OpenAICompatibleProvider(LLMProvider):
         self.name = settings.name
         self.model = settings.model
         self.max_tokens = max_tokens
+        self.reasoning_effort = settings.reasoning_effort
         self.last_usage: UsageStats | None = None
         # Disable SDK-level retries so LLMRouter controls pacing, backoff, and fallback.
         self._client = OpenAI(
@@ -99,6 +100,8 @@ class OpenAICompatibleProvider(LLMProvider):
             ],
             "max_tokens": self.max_tokens,
         }
+        if self.reasoning_effort is not None:
+            kwargs["reasoning_effort"] = self.reasoning_effort
         if json_mode:
             kwargs["response_format"] = {"type": "json_object"}
 

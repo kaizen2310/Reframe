@@ -91,6 +91,20 @@ def test_ollama_configured_without_api_key(tmp_path: Path) -> None:
     ollama = settings.get_provider("ollama")
     assert ollama.is_configured is True
     assert ollama.raw_api_key() == ""
+    assert ollama.reasoning_effort == "low"
+
+
+def test_provider_reasoning_effort_override_and_validation(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("OLLAMA_REASONING_EFFORT", "none")
+    settings = load_settings(env_path=tmp_path / "missing.env")
+    assert settings.get_provider("ollama").reasoning_effort == "none"
+    assert settings.get_provider("gemini").reasoning_effort is None
+
+    monkeypatch.setenv("OLLAMA_REASONING_EFFORT", "invalid-tier")
+    with pytest.raises(ValueError, match="reasoning_effort"):
+        load_settings(env_path=tmp_path / "missing.env")
 
 
 def test_provider_chain_deduplicates_and_preserves_order(

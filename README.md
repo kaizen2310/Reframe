@@ -39,7 +39,7 @@ All model IDs, base URLs, rate-limit intervals, daily budgets, and reset timezon
 - **Primary (`gemini`)**: Google AI Studio OpenAI-compatible endpoint (`https://generativelanguage.googleapis.com/v1beta/openai/`), default model `gemini-4-hydrogen` (or `gemini-3.5-flash-lite` for higher free-tier RPM/RPD), daily reset timezone `America/Los_Angeles`, default `GEMINI_MIN_INTERVAL_S=15`.
 - **Secondary & Evaluation Judge (`groq`)**: `https://api.groq.com/openai/v1`, default model `openai/gpt-oss-120b` (or `qwen/qwen3.8-27b` / `openai/gpt-oss-20b`), daily reset timezone `UTC`, default `GROQ_MIN_INTERVAL_S=10`.
 - **Spare (`mistral`)**: `https://api.mistral.ai/v1`, default model `mistral-small-latest`, daily reset timezone `UTC`, default `MISTRAL_MIN_INTERVAL_S=10`.
-- **Optional offline (`ollama`)**: `http://localhost:11434/v1` (set `OLLAMA_MODEL` to a locally pulled model).
+- **Optional offline (`ollama`)**: `http://localhost:11434/v1` (set `OLLAMA_MODEL` to a locally pulled model; `OLLAMA_REASONING_EFFORT=low` and `OLLAMA_MIN_INTERVAL_S=5` keep local thinking models light on laptop hardware).
 
 Relative `SQLITE_PATH` values (default `data/reframe.db`) are anchored to the project root regardless of which working directory you launch from.
 
@@ -97,6 +97,9 @@ uv run python eval/run_eval.py --compare-states eval/progress.json eval/progress
 # Bypass gate for specific queries or adjust symmetric answer word cap (0 disables)
 uv run python eval/run_eval.py --ids q10,q11,q18 --force-improve
 uv run python eval/run_eval.py --length-cap 400 --reset
+
+# Run deterministic unit checks on saved coding answers (q09, q12, h03) — zero LLM calls
+uv run python eval/verify_code.py --state eval/progress.json
 ```
 
 ### Run Fingerprinting (`eval/progress.json`)

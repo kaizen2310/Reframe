@@ -963,18 +963,110 @@ def render_results_markdown(
     return "\n".join(lines)
 
 
+def _compare_fingerprint(
+    state_a_text: str,
+    state_b_text: str,
+    *,
+    arm_names: tuple[str, str],
+    judge_provider: str,
+    judge_model: str,
+    seed: int,
+) -> dict[str, object]:
+    return {
+        "state_a_hash": _short_hash(state_a_text),
+        "state_b_hash": _short_hash(state_b_text),
+        "arm_names": list(arm_names),
+        "judge_provider": judge_provider,
+        "judge_model": judge_model,
+        "judge_prompt_hash": _short_hash(JUDGE_SYSTEM_PROMPT),
+        "seed": seed,
+    }
+
+
+def _load_compare_state(
+    state_path: Path,
+    fingerprint: dict[str, object],
+    *,
+    reset: bool,
+) -> dict[str, dict[str, object]]:
+    if reset or not state_path.is_file():
+        return {}
+    raw = json.loads(state_path.read_text(encoding="utf-8"))
+    saved_fp = raw.get("fingerprint")
+    if saved_fp != fingerprint:
+        raise RuntimeError(
+            f"Compare state {state_path} belongs to a different fingerprint; pass --reset to start fresh."
+        )
+    return {str(r["id"]): r for r in raw.get("records", []) if "id" in r}
+
+
+def _save_compare_state(
+    state_path: Path,
+    fingerprint: dict[str, object],
+    records: dict[str, dict[str, object]],
+) -> None:
+    state_path.parent.mkdir(parents=True, exist_ok=True)
+    payload = {"fingerprint": fingerprint, "records": list(records.values())}
+    state_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+
+
+def _double_judge_with_retry(
+    router: LLMRouter,
+    judge_provider: str,
+    *,
+    qid: str,
+    request_context: str,
+    baseline_answer: str,
+    candidate_answer: str,
+    first_cand_is_a: bool,
+    sleep_on_exhaustion: bool,
+    max_short_waits: int,
+    sleep_fn: Callable[[float], None],
+) -> tuple[str, bool, str]:
+    """Run _double_judge_pair with quota-exhaustion sleep/retry."""
+    short_waits = 0
+    while True:
+        try:
+            w, reason, _, _, _, _, _, _, flipped = _double_judge_pair(
+                router,
+                judge_provider,
+                request_context=request_context,
+                baseline_answer=baseline_answer,
+                candidate_answer=candidate_answer,
+                first_cand_is_a=first_cand_is_a,
+            )
+            return w, flipped, reason
+        except AllProvidersExhaustedError as exc:
+            if not sleep_on_exhaustion:
+                raise
+            wait_s = exc.retry_after_seconds
+            if wait_s <= 60:
+                short_waits += 1
+                if short_waits > max_short_waits:
+                    return "error", False, f"AllProvidersExhaustedError: {exc}"
+            print(f"[{qid}] Judge quota exhausted; sleeping {wait_s}s until reset...")
+            sleep_fn(wait_s)
+        except LLMError as exc:
+            return "error", False, f"{type(exc).__name__}: {exc}"
+
+
 def compare_saved_arms(
     state_a_path: Path,
     state_b_path: Path,
     *,
     queries_path: Path,
     results_path: Path,
+    compare_state_path: Path | None = None,
     arm_names: tuple[str, str] = ("full", "naive"),
     seed: int = 42,
+    reset: bool = False,
+    sleep_on_exhaustion: bool = True,
+    max_short_waits: int = 2,
     settings: Settings | None = None,
     router: LLMRouter | None = None,
+    sleeper: Callable[[float], None] | None = None,
 ) -> str:
-    """Head-to-head double-judge comparison between two saved arm state files."""
+    """Resumable head-to-head double-judge comparison between two saved arm state files."""
     cfg = settings or load_settings()
     owns_store = router is None
     if router is None:
@@ -985,20 +1077,30 @@ def compare_saved_arms(
         store = router.store
         active_router = router
 
-    raw_a = json.loads(state_a_path.read_text(encoding="utf-8"))
-    raw_b = json.loads(state_b_path.read_text(encoding="utf-8"))
+    sleep_fn = sleeper or time.sleep
+    state_a_text = state_a_path.read_text(encoding="utf-8")
+    state_b_text = state_b_path.read_text(encoding="utf-8")
+    raw_a = json.loads(state_a_text)
+    raw_b = json.loads(state_b_text)
     recs_a = {r["id"]: EvalRecord.from_dict(r) for r in raw_a["records"]}
     recs_b = {r["id"]: EvalRecord.from_dict(r) for r in raw_b["records"]}
     items, _ = _load_queries(queries_path)
     rng = random.Random(seed)
     name_a, name_b = arm_names
 
-    rows: list[tuple[str, str, str, bool, str]] = []
-    a_wins = 0
-    b_wins = 0
-    ties = 0
-    flips = 0
+    judge_cfg = cfg.get_provider(cfg.judge_provider)
+    fp = _compare_fingerprint(
+        state_a_text,
+        state_b_text,
+        arm_names=arm_names,
+        judge_provider=judge_cfg.name,
+        judge_model=judge_cfg.model,
+        seed=seed,
+    )
+    ckpt_path = compare_state_path or results_path.with_name(f".state_{results_path.stem}.json")
+    saved = _load_compare_state(ckpt_path, fp, reset=reset)
 
+    rows: list[dict[str, object]] = []
     try:
         for item in items:
             ra = recs_a.get(item.id)
@@ -1014,6 +1116,21 @@ def compare_saved_arms(
             if not ans_a or not ans_b:
                 continue
 
+            # Consume one RNG draw per paired item regardless of resume state to preserve A/B order.
+            first_cand_is_a = rng.random() < 0.5
+            same_gate_ok = (
+                ra.final_status == "ok"
+                and rb.final_status == "ok"
+                and ra.initial_status == rb.initial_status
+            )
+
+            if item.id in saved:
+                cached_row = dict(saved[item.id])
+                cached_row.setdefault("same_gate_ok", same_gate_ok)
+                rows.append(cached_row)
+                print(f"Comparing {item.id}: already saved ({cached_row['winner']})")
+                continue
+
             req_ctx = (
                 f"{item.query}\n\nUser clarification details: {item.sample_answers}"
                 if ra.initial_status == "needs_clarification" and item.sample_answers
@@ -1023,56 +1140,95 @@ def compare_saved_arms(
                 req_ctx = f"{req_ctx}\n\nUser details: {item.fill_in}"
 
             print(f"Comparing {item.id}: {name_a} vs {name_b}...")
-            w, reason, _, _, _, _, _, _, flipped = _double_judge_pair(
+            w, flipped, reason = _double_judge_with_retry(
                 active_router,
                 cfg.judge_provider,
+                qid=item.id,
                 request_context=req_ctx,
                 baseline_answer=ans_b,
                 candidate_answer=ans_a,
-                rng=rng,
+                first_cand_is_a=first_cand_is_a,
+                sleep_on_exhaustion=sleep_on_exhaustion,
+                max_short_waits=max_short_waits,
+                sleep_fn=sleep_fn,
             )
             if w == "improved":
-                a_wins += 1
                 label = name_a
             elif w == "original":
-                b_wins += 1
                 label = name_b
+            elif w == "error":
+                label = "error"
             else:
-                ties += 1
                 label = "tie"
-            if flipped:
-                flips += 1
-            rows.append((item.id, item.category, label, flipped, reason))
+
+            row: dict[str, object] = {
+                "id": item.id,
+                "category": item.category,
+                "winner": label,
+                "flipped": flipped,
+                "same_gate_ok": same_gate_ok,
+                "reason": reason,
+            }
+            saved[item.id] = row
+            _save_compare_state(ckpt_path, fp, saved)
+            rows.append(row)
     finally:
         if owns_store:
             store.close()
 
-    decisive = a_wins + b_wins
-    rate = (a_wins / decisive * 100.0) if decisive else 0.0
-    ci_low, ci_high = wilson_ci_95(a_wins, decisive)
-    sign_p = two_sided_sign_test_p(a_wins, decisive)
+    def _summarize(
+        subset: list[dict[str, object]],
+    ) -> tuple[int, int, int, int, float, float, float, float, int]:
+        aw = sum(1 for r in subset if r["winner"] == name_a)
+        bw = sum(1 for r in subset if r["winner"] == name_b)
+        ti = sum(1 for r in subset if r["winner"] == "tie")
+        dec = aw + bw
+        rt = (aw / dec * 100.0) if dec else 0.0
+        lo, hi = wilson_ci_95(aw, dec)
+        sp = two_sided_sign_test_p(aw, dec)
+        fl = sum(1 for r in subset if r["flipped"])
+        return aw, bw, ti, dec, rt, lo, hi, sp, fl
+
+    a_wins, b_wins, ties, decisive, rate, ci_low, ci_high, sign_p, flips = _summarize(rows)
     conf_note = " (low confidence: <30 decisive)" if decisive < 30 else ""
+
+    same_gate_rows = [r for r in rows if r.get("same_gate_ok")]
+    sa_w, sb_w, s_ties, s_dec, s_rate, s_lo, s_hi, s_p, _ = _summarize(same_gate_rows)
+    s_conf = " (low confidence: <30 decisive)" if s_dec < 30 else ""
 
     lines = [
         f"# Reframe Head-to-Head Comparison: {name_a} vs {name_b}",
+        "",
+        f"- **Judge:** `{judge_cfg.name}` (`{judge_cfg.model}`)",
+        f"- **Seed:** `{seed}`",
         "",
         "| Metric | Value |",
         "| :--- | :--- |",
         f"| Paired queries compared | {len(rows)} |",
         (
-            f"| {name_a} win rate over {name_b} (excl. ties) | "
+            f"| {name_a} win rate over {name_b} (all paired, excl. ties) | "
             f"{rate:.1f}% ({a_wins} {name_a}, {b_wins} {name_b}, {ties} ties — "
             f"{decisive} decisive; 95% Wilson CI: {ci_low:.1f}%–{ci_high:.1f}%, "
             f"sign-test p={sign_p:.4f}){conf_note} |"
         ),
+        (
+            f"| {name_a} win rate over {name_b} (shared ok->ok only, excl. ties) | "
+            f"{s_rate:.1f}% ({sa_w} {name_a}, {sb_w} {name_b}, {s_ties} ties — "
+            f"{s_dec} decisive of {len(same_gate_rows)}; 95% Wilson CI: {s_lo:.1f}%–{s_hi:.1f}%, "
+            f"sign-test p={s_p:.4f}){s_conf} |"
+        ),
         f"| Judge position flip rate | {_format_pct_count(flips, len(rows), 'pairs')} |",
         "",
-        "| ID | Category | Winner | Flip | Judge Reason |",
-        "| :--- | :--- | :--- | :--- | :--- |",
+        "| ID | Category | Shared ok->ok | Winner | Flip | Judge Reason |",
+        "| :--- | :--- | :--- | :--- | :--- | :--- |",
     ]
-    for qid, cat, winner_lbl, flipped, reason in rows:
-        r_esc = reason.replace("|", "\\|").replace("\n", " ")
-        lines.append(f"| {qid} | {cat} | {winner_lbl} | {'yes' if flipped else 'no'} | {r_esc} |")
+    for r in rows:
+        r_esc = str(r["reason"]).replace("|", "\\|").replace("\n", " ")
+        gate_txt = "yes" if r.get("same_gate_ok") else "no"
+        flip_txt = "yes" if r["flipped"] else "no"
+        lines.append(
+            f"| {r['id']} | {r['category']} | {gate_txt} | {r['winner']} | {flip_txt} | {r_esc} |"
+        )
     lines.append("")
     report = "\n".join(lines)
     results_path.parent.mkdir(parents=True, exist_ok=True)
@@ -1305,6 +1461,12 @@ def main() -> None:
         metavar=("NAME_A", "NAME_B"),
         help="Labels for --compare-states.",
     )
+    parser.add_argument(
+        "--compare-state",
+        type=Path,
+        default=None,
+        help="Optional checkpoint JSON path for --compare-states.",
+    )
     parser.add_argument("--no-cache", action="store_true", help="Bypass SQLite LLM cache.")
     parser.add_argument(
         "--reset",
@@ -1320,8 +1482,10 @@ def main() -> None:
             args.compare_states[1],
             queries_path=args.queries,
             results_path=args.results,
+            compare_state_path=args.compare_state,
             arm_names=(args.arm_names[0], args.arm_names[1]),
             seed=args.seed,
+            reset=args.reset,
         )
         print(f"Wrote comparison report to {args.results}")
         return

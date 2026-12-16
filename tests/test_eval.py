@@ -525,3 +525,116 @@ def test_eval_sleeps_and_continues_on_quota_exhaustion(tmp_path: Path) -> None:
         assert records[0].final_status == "passthrough"
     finally:
         store.close()
+
+
+def test_compare_saved_arms_resumes_and_sleeps_on_quota(tmp_path: Path) -> None:
+    queries_file = tmp_path / "queries.json"
+    queries_file.write_text(
+        json.dumps(
+            [
+                {
+                    "id": "q10",
+                    "category": "coding",
+                    "expected_gate": "improve",
+                    "query": "how do i fix cors error in fastapi",
+                }
+            ]
+        ),
+        encoding="utf-8",
+    )
+    state_a = tmp_path / "a.json"
+    state_b = tmp_path / "b.json"
+    rec_base = {
+        "id": "q10",
+        "category": "coding",
+        "expected_gate": "improve",
+        "query": "how do i fix cors error in fastapi",
+        "initial_status": "ok",
+        "final_status": "ok",
+        "improved_prompt": "p",
+        "winner": "improved",
+        "judge_reason": "r",
+        "intent_preserved": True,
+        "intent_reason": "ok",
+        "orig_answer": "orig",
+    }
+    state_a.write_text(
+        json.dumps({"records": [{**rec_base, "improved_answer": "answer A"}]}),
+        encoding="utf-8",
+    )
+    state_b.write_text(
+        json.dumps({"records": [{**rec_base, "improved_answer": "answer B"}]}),
+        encoding="utf-8",
+    )
+
+    cfg = _settings(tmp_path)
+    store = SQLiteStore(cfg.sqlite_path)
+    now = [100.0]
+    slept: list[float] = []
+
+    def fake_clock() -> float:
+        return now[0]
+
+    def fake_sleep(seconds: float) -> None:
+        slept.append(seconds)
+        now[0] += seconds
+
+    groq = EvalFakeProvider(
+        "groq",
+        "fake-groq",
+        [
+            RateLimitError("requests per day (RPD)", retry_after_s=150),
+            json.dumps({"winner": "B", "reason": "A better (in B slot)."}),
+            json.dumps({"winner": "A", "reason": "A better (in A slot)."}),
+        ],
+    )
+    router = LLMRouter(cfg, {"groq": groq}, store, clock=fake_clock, sleeper=fake_sleep)
+    cmp_state = tmp_path / ".state_cmp.json"
+    cmp_results = tmp_path / "cmp.md"
+
+    try:
+        report1 = compare_saved_arms(
+            state_a,
+            state_b,
+            queries_path=queries_file,
+            results_path=cmp_results,
+            compare_state_path=cmp_state,
+            settings=cfg,
+            router=router,
+            seed=42,
+            sleeper=fake_sleep,
+        )
+        assert slept == [150]
+        assert len(groq.calls) == 3
+        assert "100.0% (1 full, 0 naive, 0 ties" in report1
+        assert "shared ok->ok only" in report1
+
+        # Resuming consumes 0 additional judge calls.
+        report2 = compare_saved_arms(
+            state_a,
+            state_b,
+            queries_path=queries_file,
+            results_path=cmp_results,
+            compare_state_path=cmp_state,
+            settings=cfg,
+            router=router,
+            seed=42,
+            sleeper=fake_sleep,
+        )
+        assert len(groq.calls) == 3
+        assert report2 == report1
+
+        # Changing seed refuses to resume stale compare state unless reset=True.
+        with pytest.raises(RuntimeError, match="fingerprint"):
+            compare_saved_arms(
+                state_a,
+                state_b,
+                queries_path=queries_file,
+                results_path=cmp_results,
+                compare_state_path=cmp_state,
+                settings=cfg,
+                router=router,
+                seed=99,
+            )
+    finally:
+        store.close()

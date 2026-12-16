@@ -331,10 +331,27 @@ def test_openai_compatible_provider_truncation_and_isolation(
     assert provider.last_usage == UsageStats(prompt_tokens=11, completion_tokens=22, total_tokens=33)
     assert captured_calls[0]["max_tokens"] == 2500
     assert captured_calls[0]["response_format"] == {"type": "json_object"}
+    assert "reasoning_effort" not in captured_calls[0]
     assert captured_calls[0]["messages"] == [
         {"role": "system", "content": "sys prompt"},
         {"role": "user", "content": "user prompt"},
     ]
+
+    ollama_cfg = ProviderSettings(
+        name="ollama",
+        model="qwen3.5:9b",
+        base_url="http://localhost:11434/v1",
+        reasoning_effort="low",
+    )
+    ollama_provider = OpenAICompatibleProvider(ollama_cfg, timeout_s=60.0, max_tokens=2500)
+    monkeypatch.setattr(
+        ollama_provider._client.chat,
+        "completions",
+        FakeCompletions("stop", '{"ok": true}'),
+    )
+    ollama_provider.complete("sys", "usr", json_mode=False)
+    assert captured_calls[-1]["reasoning_effort"] == "low"
+    assert "response_format" not in captured_calls[-1]
 
     monkeypatch.setattr(
         provider._client.chat,

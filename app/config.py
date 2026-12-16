@@ -8,6 +8,7 @@ from pathlib import Path
 from pydantic import BaseModel, Field, SecretStr, field_validator
 
 KNOWN_PROVIDERS = ("gemini", "groq", "mistral", "ollama")
+VALID_REASONING_EFFORTS = ("none", "minimal", "low", "medium", "high")
 
 
 def parse_dotenv(path: Path) -> dict[str, str]:
@@ -70,11 +71,26 @@ class ProviderSettings(BaseModel):
     min_interval_s: float = Field(default=10.0, ge=0.0)
     daily_budget: int = Field(default=100, ge=0)
     reset_tz: str = "UTC"
+    reasoning_effort: str | None = None
 
     @field_validator("name")
     @classmethod
     def _normalize_name(cls, value: str) -> str:
         return value.strip().lower()
+
+    @field_validator("reasoning_effort")
+    @classmethod
+    def _validate_reasoning_effort(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        norm = value.strip().lower()
+        if not norm:
+            return None
+        if norm not in VALID_REASONING_EFFORTS:
+            raise ValueError(
+                f"Invalid reasoning_effort {value!r}; expected one of {VALID_REASONING_EFFORTS}"
+            )
+        return norm
 
     @property
     def is_configured(self) -> bool:
@@ -177,6 +193,8 @@ def load_settings(env_path: Path | None = None) -> Settings:
     for name in provider_names:
         prefix = name.upper()
         raw_key = get_var(f"{prefix}_API_KEY", "") or ""
+        default_reasoning = "low" if name == "ollama" else None
+        raw_reasoning = get_var(f"{prefix}_REASONING_EFFORT", default_reasoning)
         providers[name] = ProviderSettings(
             name=name,
             api_key=SecretStr(raw_key) if raw_key.strip() else None,
@@ -185,6 +203,7 @@ def load_settings(env_path: Path | None = None) -> Settings:
             min_interval_s=float(get_var(f"{prefix}_MIN_INTERVAL_S", "10") or "10"),
             daily_budget=int(get_var(f"{prefix}_DAILY_BUDGET") or get_var(f"DAILY_BUDGET_{prefix}", "100") or "100"),
             reset_tz=(get_var(f"{prefix}_RESET_TZ", "UTC") or "UTC").strip(),
+            reasoning_effort=raw_reasoning,
         )
 
     return Settings(
