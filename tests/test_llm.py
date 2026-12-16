@@ -348,7 +348,69 @@ def test_openai_compatible_provider_truncation_and_isolation(
 def test_parse_retry_after_from_message() -> None:
     msg = "Quota exceeded for metric ... Please retry in 28.45s."
     assert _parse_retry_after_from_message(msg) == pytest.approx(28.45)
+    groq_msg = "Rate limit reached ... requests per day (RPD): Limit 100, Used 100. Please try again in 14m24s."
+    assert _parse_retry_after_from_message(groq_msg) == pytest.approx(864.0)
     assert _parse_retry_after_from_message("no timing here") is None
+
+
+def test_daily_quota_rate_limit_preserves_retry_after_seconds(tmp_path: Path) -> None:
+    from app.llm.base import AllProvidersExhaustedError
+
+    store = SQLiteStore(tmp_path / "daily_retry.db")
+    fake = FakeProvider(
+        "groq",
+        "fake-groq",
+        [RateLimitError("requests per day (RPD)", retry_after_s=864.0, is_daily_quota=True)],
+    )
+    cfg = _make_settings(tmp_path).model_copy(
+        update={"primary_provider": "groq", "fallback_providers": []}
+    )
+    router = LLMRouter(cfg, {"groq": fake}, store)
+    with pytest.raises(AllProvidersExhaustedError) as exc_info:
+        router.complete("sys", "user", allow_fallback=False)
+    assert exc_info.value.retry_after_seconds == 864
+
+
+def test_cache_key_invalidates_when_system_prompt_changes(tmp_path: Path) -> None:
+    store = SQLiteStore(tmp_path / "cache.db")
+    fake = FakeProvider(
+        "gemini",
+        "fake-gemini",
+        [
+            '{"improved_prompt": "first prompt", "assumptions": []}',
+            '{"improved_prompt": "second prompt", "assumptions": []}',
+        ],
+    )
+    router = LLMRouter(_make_settings(tmp_path), {"gemini": fake}, store)
+
+    first, m1 = router.complete_json("build:default", "system v1", "same input", BuildResult, "v4")
+    assert first.improved_prompt == "first prompt"
+    assert m1.cached is False
+
+    # Same stage, input, and PROMPT_VERSION, but changed system prompt -> cache miss.
+    second, m2 = router.complete_json("build:default", "system v2", "same input", BuildResult, "v4")
+    assert second.improved_prompt == "second prompt"
+    assert m2.cached is False
+    assert len(fake.calls) == 2
+
+
+def test_complete_text_cached_reuses_and_bypasses_with_no_cache(tmp_path: Path) -> None:
+    store = SQLiteStore(tmp_path / "cache.db")
+    fake = FakeProvider("gemini", "fake-gemini", ["answer one", "answer two"])
+    router = LLMRouter(_make_settings(tmp_path), {"gemini": fake}, store)
+
+    t1, m1 = router.complete_text_cached("eval_answer", "sys", "prompt", "gemini:fake")
+    t2, m2 = router.complete_text_cached("eval_answer", "sys", "prompt", "gemini:fake")
+    assert t1 == t2 == "answer one"
+    assert m1.cached is False and m2.cached is True
+    assert len(fake.calls) == 1
+
+    t3, m3 = router.complete_text_cached(
+        "eval_answer", "sys", "prompt", "gemini:fake", use_cache=False
+    )
+    assert t3 == "answer two"
+    assert m3.cached is False
+    assert len(fake.calls) == 2
 
 
 @pytest.mark.skipif(os.getenv("RUN_LIVE") != "1", reason="Live smoke test requires RUN_LIVE=1")

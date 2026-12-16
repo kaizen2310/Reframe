@@ -109,3 +109,14 @@ def test_invalid_max_tokens_below_2000_rejected(
     monkeypatch.setenv("LLM_MAX_TOKENS", "500")
     with pytest.raises(ValueError):
         load_settings(env_path=tmp_path / "missing.env")
+
+
+def test_relative_sqlite_path_anchored_to_project_root(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delenv("SQLITE_PATH", raising=False)
+    monkeypatch.chdir(tmp_path)
+    settings = load_settings(env_path=tmp_path / "missing.env")
+    expected = Path(__file__).resolve().parent.parent / "data" / "reframe.db"
+    assert settings.sqlite_path == expected.resolve()
+

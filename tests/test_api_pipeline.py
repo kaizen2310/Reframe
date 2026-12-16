@@ -168,6 +168,30 @@ def test_gate_passthrough_for_simple_query_skips_stage_2(tmp_path: Path) -> None
         store.close()
 
 
+def test_force_improve_bypasses_passthrough_gate(tmp_path: Path) -> None:
+    provider = ScriptedProvider(
+        [
+            _analysis_json(complexity="simple", ambiguity="low"),
+            _build_json("Role: Helper\n\nTask: Answer with detail."),
+        ]
+    )
+    cfg = _make_settings(tmp_path)
+    store = SQLiteStore(cfg.sqlite_path)
+    router = LLMRouter(cfg, {"gemini": provider}, store, sleeper=lambda _: None)
+    try:
+        res = improve_query(
+            "how do i fix cors error in fastapi",
+            router,
+            force_improve=True,
+            use_cache=False,
+        )
+        assert res.status == "ok"
+        assert "Answer with detail." in res.improved_prompt
+        assert len(provider.calls) == 2
+    finally:
+        store.close()
+
+
 def test_gate_needs_clarification_then_answers_skips_clarification(tmp_path: Path) -> None:
     provider = ScriptedProvider(
         [
@@ -351,7 +375,7 @@ def test_health_quota_and_no_query_logging_by_default(
         health_resp = health_ep()
         assert health_resp.configured_providers == ["gemini"]
 
-        with caplog.at_level(logging.INFO, logger="promptmagic"):
+        with caplog.at_level(logging.INFO, logger="reframe"):
             status, _, _ = _invoke_improve(
                 app, ImproveRequest(query="SUPER_PRIVATE_TOKEN_123")
             )
@@ -374,7 +398,8 @@ def test_index_html_served_without_external_scripts_or_keys(tmp_path: Path) -> N
         index_ep = _route_endpoint(app, "/", "GET")
         resp = index_ep()
         html = Path(resp.path).read_text(encoding="utf-8")
-        assert "Prompt Magic" in html
+        assert "Reframe" in html
+        assert "Use this prompt" in html
         assert "Restore original" in html
         assert "Your query was already clear, so it was left as is." in html
         assert 'src="http' not in html.lower()
