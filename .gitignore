@@ -18,7 +18,8 @@ venv/
 *.sqlite3
 data/
 eval/.state*.json
-eval/progress.json
+eval/progress*.json
+eval/answers/
 
 # OS and editor clutter
 .DS_Store

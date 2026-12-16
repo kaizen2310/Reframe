@@ -1,0 +1,84 @@
+[
+  {
+    "id": "h01",
+    "category": "writing",
+    "expected_gate": "improve",
+    "query": "write a cover letter for a junior backend developer role",
+    "fill_in": "Fresh graduate, Python/FastAPI/PostgreSQL, applying to a logistics startup, about 250 words, confident but not boastful."
+  },
+  {
+    "id": "h02",
+    "category": "writing",
+    "expected_gate": "improve",
+    "query": "write a message to my landlord asking to fix the heating",
+    "fill_in": "Flat 4B, heating broken for 5 days, polite but firm, mention I already reported it by phone on Monday."
+  },
+  {
+    "id": "h03",
+    "category": "coding",
+    "expected_gate": "improve",
+    "query": "write a python function to validate an indian phone number",
+    "fill_in": "Python 3.12, regex only, accept an optional +91 prefix and 10-digit mobile numbers starting with 6 to 9, return a bool."
+  },
+  {
+    "id": "h04",
+    "category": "coding",
+    "expected_gate": "improve",
+    "query": "my react component re-renders too much",
+    "fill_in": "React 18, a list of 500 rows, inline arrow functions passed to memoized child components, minimal code changes preferred."
+  },
+  {
+    "id": "h05",
+    "category": "research",
+    "expected_gate": "improve",
+    "query": "is a 4 day work week better for productivity",
+    "fill_in": "Focus on pilot studies from 2022 to 2025 in the UK and US, outcomes: productivity and burnout."
+  },
+  {
+    "id": "h06",
+    "category": "learning",
+    "expected_gate": "improve",
+    "query": "explain how database indexes work",
+    "fill_in": "Learner knows basic SQL, wants B-tree intuition and when indexes hurt performance."
+  },
+  {
+    "id": "h07",
+    "category": "planning",
+    "expected_gate": "improve",
+    "query": "plan my weekly meal prep for a month on a budget",
+    "fill_in": "Vegetarian, India, about 3000 rupees per week, one cooking session on Sunday."
+  },
+  {
+    "id": "h08",
+    "category": "data",
+    "expected_gate": "improve",
+    "query": "how do i find outliers in my sales data",
+    "fill_in": "pandas, 2 years of daily sales for 40 stores, strong seasonality, want to flag anomalies, not just extreme values."
+  },
+  {
+    "id": "h09",
+    "category": "hinglish",
+    "expected_gate": "improve",
+    "query": "mujhe SQL joins samjhao example ke saath",
+    "fill_in": "Beginner hoon, MySQL use karta hoon, tables students aur courses hain."
+  },
+  {
+    "id": "h10",
+    "category": "hindi",
+    "expected_gate": "improve",
+    "query": "अपने दोस्त को जन्मदिन की बधाई देने के लिए एक मज़ेदार संदेश लिखो",
+    "fill_in": "दोस्त का नाम रोहन है, कॉलेज का दोस्त, 25वाँ जन्मदिन, हल्का-फुल्का हास्य, 3 से 4 पंक्तियाँ।"
+  },
+  {
+    "id": "h11",
+    "category": "simple_factual",
+    "expected_gate": "passthrough",
+    "query": "What does HTTP status 429 mean?"
+  },
+  {
+    "id": "h12",
+    "category": "already_good",
+    "expected_gate": "passthrough",
+    "query": "Summarize the CAP theorem in exactly 3 bullet points, each under 20 words, for a junior developer."
+  }
+]

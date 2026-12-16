@@ -213,10 +213,15 @@ class LLMRouter:
                 if not isinstance(exc, ProviderConnectionError):
                     self.store.increment_daily_usage(cfg.name, day_key, calls=1, tokens=0)
                 if isinstance(exc, RateLimitError) and exc.is_daily_quota:
-                    self._cooldown_until[cfg.name] = (
-                        self._clock() + seconds_until_reset(cfg.reset_tz, self._now_fn())
+                    wait_seconds = (
+                        max(1, int(exc.retry_after_s))
+                        if exc.retry_after_s is not None
+                        else seconds_until_reset(cfg.reset_tz, self._now_fn())
                     )
-                    raise QuotaExhaustedError(str(exc)) from exc
+                    self._cooldown_until[cfg.name] = self._clock() + wait_seconds
+                    raise QuotaExhaustedError(
+                        str(exc), retry_after_seconds=wait_seconds
+                    ) from exc
 
                 retry_after = exc.retry_after_s if isinstance(exc, RateLimitError) else None
                 if retry_after is not None and retry_after > max_inline_wait:
@@ -319,7 +324,7 @@ class LLMRouter:
     ) -> tuple[T, LLMCallMeta]:
         """Complete with JSON parsing, schema validation, one repair retry, and caching."""
         if use_cache:
-            cached = self.store.get_cached(stage, user, prompt_version)
+            cached = self.store.get_cached(stage, user, prompt_version, system_prompt=system)
             if cached is not None:
                 try:
                     parsed = _parse_and_validate(cached.response_text, schema_cls)
@@ -365,8 +370,53 @@ class LLMRouter:
             response_text=parsed.model_dump_json(),
             provider=used_provider,
             model=used_model,
+            system_prompt=system,
         )
         return parsed, LLMCallMeta(
+            provider=used_provider,
+            model=used_model,
+            cached=False,
+            prompt_version=prompt_version,
+        )
+
+    def complete_text_cached(
+        self,
+        stage: str,
+        system: str,
+        user: str,
+        prompt_version: str,
+        use_cache: bool = True,
+        provider_name: str | None = None,
+        allow_fallback: bool = True,
+    ) -> tuple[str, LLMCallMeta]:
+        """Complete plain text with SQLite caching (used by eval answerer)."""
+        if use_cache:
+            cached = self.store.get_cached(stage, user, prompt_version, system_prompt=system)
+            if cached is not None:
+                return cached.response_text, LLMCallMeta(
+                    provider=cached.provider,
+                    model=cached.model,
+                    cached=True,
+                    prompt_version=prompt_version,
+                )
+
+        text, used_provider, used_model = self.complete(
+            system=system,
+            user=user,
+            json_mode=False,
+            provider_name=provider_name,
+            allow_fallback=allow_fallback,
+        )
+        self.store.set_cached(
+            stage=stage,
+            input_text=user,
+            prompt_version=prompt_version,
+            response_text=text,
+            provider=used_provider,
+            model=used_model,
+            system_prompt=system,
+        )
+        return text, LLMCallMeta(
             provider=used_provider,
             model=used_model,
             cached=False,

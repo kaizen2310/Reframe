@@ -106,7 +106,7 @@ class Settings(BaseModel):
     llm_max_tokens: int = Field(default=4096, ge=2000)
     llm_max_retries: int = Field(default=5, ge=1, le=10)
 
-    sqlite_path: Path = Path("data/promptmagic.db")
+    sqlite_path: Path = Field(default_factory=lambda: _project_root() / "data" / "reframe.db")
     allowed_origins: list[str] = Field(
         default_factory=lambda: ["http://127.0.0.1:8000", "http://localhost:8000"]
     )
@@ -114,6 +114,13 @@ class Settings(BaseModel):
     log_queries: bool = False
 
     providers: dict[str, ProviderSettings] = Field(default_factory=dict)
+
+    @field_validator("sqlite_path")
+    @classmethod
+    def _anchor_sqlite_path(cls, value: Path) -> Path:
+        if str(value) == ":memory:" or value.is_absolute():
+            return value
+        return (_project_root() / value).resolve()
 
     def get_provider(self, name: str) -> ProviderSettings:
         """Return settings for a provider name or raise KeyError if unknown."""
@@ -137,8 +144,12 @@ class Settings(BaseModel):
         return chain
 
 
+def _project_root() -> Path:
+    return Path(__file__).resolve().parent.parent
+
+
 def _default_env_path() -> Path:
-    return Path(__file__).resolve().parent.parent / ".env"
+    return _project_root() / ".env"
 
 
 def load_settings(env_path: Path | None = None) -> Settings:
@@ -185,7 +196,9 @@ def load_settings(env_path: Path | None = None) -> Settings:
         llm_timeout_s=float(get_var("LLM_TIMEOUT_S", "60") or "60"),
         llm_max_tokens=int(get_var("LLM_MAX_TOKENS", "4096") or "4096"),
         llm_max_retries=int(get_var("LLM_MAX_RETRIES", "5") or "5"),
-        sqlite_path=Path((get_var("SQLITE_PATH", "data/promptmagic.db") or "data/promptmagic.db").strip()),
+        sqlite_path=Path(
+            (get_var("SQLITE_PATH", "data/reframe.db") or "data/reframe.db").strip()
+        ),
         allowed_origins=_parse_csv(
             get_var("ALLOWED_ORIGINS"),
             ["http://127.0.0.1:8000", "http://localhost:8000"],

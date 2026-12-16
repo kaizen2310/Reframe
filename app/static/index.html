@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>Prompt Magic</title>
+  <title>Reframe</title>
   <style>
     :root {
       color-scheme: light dark;
@@ -431,7 +431,7 @@
 <body>
   <main>
     <header>
-      <h1>Prompt Magic</h1>
+      <h1>Reframe</h1>
       <p>Turn a rough query into a clear, structured prompt without answering it.</p>
     </header>
 
@@ -498,7 +498,10 @@
     <section id="result-panel" class="card" hidden aria-labelledby="result-heading">
       <div class="result-header">
         <h2 id="result-heading">Improved prompt</h2>
-        <button type="button" id="copy-btn">Copy</button>
+        <div class="button-group">
+          <button type="button" id="use-prompt-btn">Use this prompt</button>
+          <button type="button" id="copy-btn">Copy</button>
+        </div>
       </div>
 
       <div id="passthrough-note" class="banner info passthrough-banner" hidden>
@@ -546,6 +549,7 @@
       const assumptionsBlock = document.getElementById("assumptions-block");
       const assumptionsList = document.getElementById("assumptions-list");
       const metaLine = document.getElementById("meta-line");
+      const usePromptBtn = document.getElementById("use-prompt-btn");
       const copyBtn = document.getElementById("copy-btn");
       const announcer = document.getElementById("live-announcer");
 
@@ -582,7 +586,8 @@
       }
 
       function syncRestoreButton() {
-        restoreBtn.hidden = backupOriginalQuery === null;
+        restoreBtn.hidden =
+          backupOriginalQuery === null || queryEl.value === backupOriginalQuery;
       }
 
       function hideResults() {
@@ -802,11 +807,23 @@
         sendImprove(pendingClarifyQuery, combined);
       });
 
+      usePromptBtn.addEventListener("click", () => {
+        const text = improvedOutput.textContent || "";
+        if (!text) return;
+        queryEl.value = text;
+        updateCharCount();
+        setError("");
+        syncRestoreButton();
+        queryEl.focus();
+        announce("Improved prompt loaded into query box.");
+      });
+
       restoreBtn.addEventListener("click", () => {
         if (backupOriginalQuery === null) return;
         queryEl.value = backupOriginalQuery;
         updateCharCount();
         setError("");
+        syncRestoreButton();
         queryEl.focus();
         announce("Original query restored.");
       });

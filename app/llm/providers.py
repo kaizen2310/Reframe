@@ -46,10 +46,17 @@ def _parse_retry_after(headers: Any) -> float | None:
 
 
 def _parse_retry_after_from_message(message: str) -> float | None:
-    match = re.search(r"retry\s+in\s+(\d+(?:\.\d+)?)\s*s", message, re.IGNORECASE)
-    if match:
-        return max(0.0, float(match.group(1)))
-    return None
+    match = re.search(
+        r"(?:retry|try\s+again)\s+in\s+(?:(\d+(?:\.\d+)?)h)?(?:(\d+(?:\.\d+)?)m)?(?:(\d+(?:\.\d+)?)s)?",
+        message,
+        re.IGNORECASE,
+    )
+    if not match or not any(match.groups()):
+        return None
+    hours = float(match.group(1) or 0.0)
+    minutes = float(match.group(2) or 0.0)
+    seconds = float(match.group(3) or 0.0)
+    return max(0.0, hours * 3600.0 + minutes * 60.0 + seconds)
 
 
 def _looks_like_daily_quota(message: str, retry_after_s: float | None) -> bool:

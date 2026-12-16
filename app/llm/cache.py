@@ -21,11 +21,18 @@ class CachedEntry:
     created_at: str
 
 
-def make_cache_key(stage: str, input_text: str, prompt_version: str) -> str:
-    """Build a deterministic SHA-256 key from stage, input text, and prompt version."""
+def make_cache_key(
+    stage: str,
+    input_text: str,
+    prompt_version: str,
+    system_prompt: str = "",
+) -> str:
+    """Build a deterministic SHA-256 key from stage, system prompt, input text, and version."""
+    system_hash = hashlib.sha256(system_prompt.encode("utf-8")).hexdigest()
     payload = json.dumps(
         {
             "stage": stage,
+            "system_hash": system_hash,
             "input": input_text,
             "prompt_version": prompt_version,
         },
@@ -76,9 +83,15 @@ class SQLiteStore:
             )
             self._conn.commit()
 
-    def get_cached(self, stage: str, input_text: str, prompt_version: str) -> CachedEntry | None:
+    def get_cached(
+        self,
+        stage: str,
+        input_text: str,
+        prompt_version: str,
+        system_prompt: str = "",
+    ) -> CachedEntry | None:
         """Retrieve a cached entry if present."""
-        key = make_cache_key(stage, input_text, prompt_version)
+        key = make_cache_key(stage, input_text, prompt_version, system_prompt)
         with self._lock:
             row = self._conn.execute(
                 """
@@ -105,9 +118,10 @@ class SQLiteStore:
         response_text: str,
         provider: str,
         model: str,
+        system_prompt: str = "",
     ) -> None:
         """Insert or update a cached response."""
-        key = make_cache_key(stage, input_text, prompt_version)
+        key = make_cache_key(stage, input_text, prompt_version, system_prompt)
         now_iso = datetime.now(UTC).isoformat()
         with self._lock:
             self._conn.execute(

@@ -23,7 +23,7 @@ from app.pipeline import ImproveResponse, improve_query
 from app.prompts import PROMPT_VERSION
 from app.schemas import HealthResponse, ImproveRequest, QuotaResponse
 
-logger = logging.getLogger("promptmagic")
+logger = logging.getLogger("reframe")
 
 MAX_QUERY_CHARS = 4000
 STATIC_INDEX_PATH = Path(__file__).resolve().parent / "static" / "index.html"
@@ -90,7 +90,7 @@ def create_app(
             if state["owns_store"] and state["store"] is not None:
                 state["store"].close()  # type: ignore[union-attr]
 
-    app = FastAPI(title="Prompt Magic", version="0.1.0", lifespan=lifespan)
+    app = FastAPI(title="Reframe", version="0.1.0", lifespan=lifespan)
     app.state.settings = cfg
     app.state.rate_limiter = limiter
 

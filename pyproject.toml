@@ -1,5 +1,5 @@
 [project]
-name = "prompt-magic"
+name = "reframe"
 version = "0.1.0"
 description = "Turns rough queries into structured, effective AI prompts without answering them."
 readme = "README.md"

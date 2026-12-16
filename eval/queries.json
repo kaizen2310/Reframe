@@ -27,109 +27,127 @@
     "id": "q05",
     "category": "writing",
     "expected_gate": "improve",
-    "query": "write about climate change"
+    "query": "write about climate change",
+    "fill_in": "Audience: general curious readers. Format: structured informational article (~600 words). Tone: neutral, accessible, focusing on causes, observed impacts, and practical solutions."
   },
   {
     "id": "q06",
     "category": "writing",
     "expected_gate": "improve",
-    "query": "draft an email apologizing to a customer for a delayed shipment"
+    "query": "draft an email apologizing to a customer for a delayed shipment",
+    "fill_in": "Customer name: Alex. Order #4821 is delayed by 4 days due to carrier weather disruptions. New ETA: Friday. Offer a 15% discount code NEXT15."
   },
   {
     "id": "q07",
     "category": "writing",
     "expected_gate": "improve",
-    "query": "write a blog post about remote work burnout"
+    "query": "write a blog post about remote work burnout",
+    "fill_in": "Audience: mid-career software engineers and remote team leads. Length: ~700 words. Tone: empathetic and practical, with concrete boundary-setting habits."
   },
   {
     "id": "q08",
     "category": "writing",
     "expected_gate": "improve",
-    "query": "linkedin post about finishing my first software engineering internship"
+    "query": "linkedin post about finishing my first software engineering internship",
+    "fill_in": "Company: a 40-person fintech startup. Worked on backend Python/PostgreSQL payment webhooks. Tone: genuine, humble, under 180 words, thanking my mentor Priya."
   },
   {
     "id": "q09",
     "category": "coding",
     "expected_gate": "improve",
-    "query": "make my python code faster"
+    "query": "make my python code faster",
+    "fill_in": "Python 3.12, standard library only, must preserve exact behavior and output order. Workload: list of ~50,000 integers. Code:\ndef find_pairs(nums, target):\n    pairs = []\n    for i in range(len(nums)):\n        for j in range(i + 1, len(nums)):\n            if nums[i] + nums[j] == target:\n                pairs.append((nums[i], nums[j]))\n    return pairs"
   },
   {
     "id": "q10",
     "category": "coding",
     "expected_gate": "improve",
-    "query": "how do i fix cors error in fastapi"
+    "query": "how do i fix cors error in fastapi",
+    "fill_in": "FastAPI 0.115 backend running on http://127.0.0.1:8000, frontend dev server on http://localhost:5173 sending JSON POST requests with Authorization header (no cookies)."
   },
   {
     "id": "q11",
     "category": "coding",
     "expected_gate": "improve",
-    "query": "write a sql query to find duplicate user emails"
+    "query": "write a sql query to find duplicate user emails",
+    "fill_in": "PostgreSQL 16. Table `users(id, email, created_at)` where emails may differ only by case or trailing spaces. Return the normalized email, duplicate count, and matching user IDs."
   },
   {
     "id": "q12",
     "category": "coding",
     "expected_gate": "improve",
-    "query": "build a retry decorator in python with backoff"
+    "query": "build a retry decorator in python with backoff",
+    "fill_in": "Python 3.12, sync functions only, exponential backoff with jitter, configurable max_attempts and retryable exception tuple, preserve function metadata with functools.wraps."
   },
   {
     "id": "q13",
     "category": "research",
     "expected_gate": "improve",
-    "query": "what are the pros and cons of nuclear energy vs solar right now"
+    "query": "what are the pros and cons of nuclear energy vs solar right now",
+    "fill_in": "Focus on utility-scale grid electricity in the US and EU over the last 3 years, comparing cost, construction timelines, reliability/storage, and lifecycle emissions."
   },
   {
     "id": "q14",
     "category": "research",
     "expected_gate": "improve",
-    "query": "compare sqlite vs duckdb for local analytics"
+    "query": "compare sqlite vs duckdb for local analytics",
+    "fill_in": "Use case: single-user Python CLI analyzing 10-50M row Parquet/CSV datasets with heavy aggregations and occasional point lookups."
   },
   {
     "id": "q15",
     "category": "research",
     "expected_gate": "improve",
-    "query": "is intermittent fasting actually effective according to recent studies"
+    "query": "is intermittent fasting actually effective according to recent studies",
+    "fill_in": "Focus on randomized controlled trials and meta-analyses in humans for weight loss and metabolic health (16:8 and 5:2 protocols), noting limitations vs plain calorie restriction."
   },
   {
     "id": "q16",
     "category": "learning",
     "expected_gate": "improve",
-    "query": "explain recursion to me"
+    "query": "explain recursion to me",
+    "fill_in": "Learner level: beginner who knows basic Python loops and functions. Preferred language: Python."
   },
   {
     "id": "q17",
     "category": "learning",
     "expected_gate": "improve",
-    "query": "teach me git rebase vs merge without confusing jargon"
+    "query": "teach me git rebase vs merge without confusing jargon",
+    "fill_in": "Learner level: developer comfortable with basic git add/commit/push on a small team feature branch."
   },
   {
     "id": "q18",
     "category": "learning",
     "expected_gate": "improve",
-    "query": "why does 0.1 + 0.2 not equal 0.3 in javascript and python"
+    "query": "why does 0.1 + 0.2 not equal 0.3 in javascript and python",
+    "fill_in": "Learner level: intermediate programmer who understands binary basics but has not studied IEEE 754 floating-point internals."
   },
   {
     "id": "q19",
     "category": "planning",
     "expected_gate": "improve",
-    "query": "plan a 3 day trip to Kyoto on a budget"
+    "query": "plan a 3 day trip to Kyoto on a budget",
+    "fill_in": "Solo traveler visiting in mid-November. Budget: ~12,000 JPY/day excluding accommodation. Interests: historic temples, walking neighborhoods, cheap local ramen/street food."
   },
   {
     "id": "q20",
     "category": "planning",
     "expected_gate": "improve",
-    "query": "make a 4 week study plan for backend system design interviews"
+    "query": "make a 4 week study plan for backend system design interviews",
+    "fill_in": "Experience: 3 years Python/SQL backend experience. Available time: 1.5 hours/weekday + 3 hours/weekend. Target: senior backend roles at mid-size product companies."
   },
   {
     "id": "q21",
     "category": "data",
     "expected_gate": "improve",
-    "query": "analyze why our saas churn went up last month"
+    "query": "analyze why our saas churn went up last month",
+    "fill_in": "B2B SaaS ($49-$199/mo plans, ~1,200 active accounts). Monthly logo churn rose from 3.1% to 5.4% after a UI navigation redesign and a pricing tier change 6 weeks ago."
   },
   {
     "id": "q22",
     "category": "data",
     "expected_gate": "improve",
-    "query": "how should i clean a messy csv with missing dates and duplicate rows"
+    "query": "how should i clean a messy csv with missing dates and duplicate rows",
+    "fill_in": "Tooling: Python pandas, ~200k rows of e-commerce orders (`order_id`, `customer_email`, `order_date`, `amount`). Mixed date formats (YYYY-MM-DD and MM/DD/YYYY) and ~3% missing dates."
   },
   {
     "id": "q23",
@@ -161,24 +179,28 @@
     "id": "q27",
     "category": "hinglish",
     "expected_gate": "improve",
-    "query": "mujhe Python mein ek web scraper banana hai beginners ke liye samjhao"
+    "query": "mujhe Python mein ek web scraper banana hai beginners ke liye samjhao",
+    "fill_in": "Python 3.11+, target ek static HTML quotes page hai, quote text aur author nikal kar CSV file mein save karna hai."
   },
   {
     "id": "q28",
     "category": "hinglish",
     "expected_gate": "improve",
-    "query": "meri website bahut slow load ho rahi hai, speed kaise badhaun"
+    "query": "meri website bahut slow load ho rahi hai, speed kaise badhaun",
+    "fill_in": "Static marketing site (HTML/CSS/JS) with large unoptimized PNG hero images (~4 MB total) and 6 render-blocking third-party scripts."
   },
   {
     "id": "q29",
     "category": "hindi",
     "expected_gate": "improve",
-    "query": "डेटा एनालिस्ट की नौकरी के लिए एक अच्छी सी कवर लेटर लिखने में मदद करो"
+    "query": "डेटा एनालिस्ट की नौकरी के लिए एक अच्छी सी कवर लेटर लिखने में मदद करो",
+    "fill_in": "2 साल का अनुभव (SQL, Python, Power BI), ई-कॉमर्स कंपनी में डेटा एनालिस्ट रोल के लिए आवेदन, लंबाई लगभग 250 शब्द।"
   },
   {
     "id": "q30",
     "category": "hinglish",
     "expected_gate": "improve",
-    "query": "chai aur coffee mein se roz peene ke liye health ke hisab se kya better hai"
+    "query": "chai aur coffee mein se roz peene ke liye health ke hisab se kya better hai",
+    "fill_in": "Roz 2 cup peene ki aadat, mild acidity ki problem hai, bina zyada cheeni ke."
   }
 ]

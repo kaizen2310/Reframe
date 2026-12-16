@@ -105,6 +105,7 @@ def improve_query(
     answers: str | None = None,
     mode: ImproveMode = "default",
     merge_stages: bool = False,
+    force_improve: bool = False,
     use_cache: bool = True,
 ) -> ImproveResponse:
     """Run Stage 1 -> Gate -> Stage 2 (or merged single-call mode) and return API response."""
@@ -117,7 +118,7 @@ def improve_query(
             prompt_version=PROMPT_VERSION,
             use_cache=use_cache,
         )
-        gated = _apply_gate(query, merged.analysis, answers)
+        gated = None if force_improve else _apply_gate(query, merged.analysis, answers)
         if gated is not None:
             return gated
         if merged.improved_prompt:
@@ -127,7 +128,7 @@ def improve_query(
                 merged.assumptions,
                 meta,
             )
-        # If answers bypassed clarification and merged left improved_prompt blank, finish Stage 2.
+        # If answers/force_improve bypassed gate and merged left prompt blank, finish Stage 2.
         built, build_meta = build(
             query,
             merged.analysis,
@@ -144,7 +145,7 @@ def improve_query(
         )
 
     analysis, _ = analyze(query, router, use_cache=use_cache)
-    gated = _apply_gate(query, analysis, answers)
+    gated = None if force_improve else _apply_gate(query, analysis, answers)
     if gated is not None:
         return gated
 

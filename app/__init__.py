@@ -1,1 +1,1 @@
-"""Prompt Magic application package."""
+"""Reframe application package."""
