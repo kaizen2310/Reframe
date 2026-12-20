@@ -364,6 +364,42 @@
       padding-inline-start: 1.25rem;
     }
 
+    .placeholders-block {
+      margin-block-start: var(--space-md);
+      padding: 0.9rem 1rem;
+      border-radius: 8px;
+      background-color: var(--surface-subtle);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .placeholders-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-block-end: 0.4rem;
+    }
+
+    .placeholders-header h3 {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .placeholders-grid {
+      margin-block-start: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .placeholder-clear-btn {
+      min-block-size: 36px;
+      padding-inline: 0.75rem;
+      padding-block: 0.3rem;
+      font-size: 0.85rem;
+    }
+
     .clarify-form {
       display: flex;
       flex-direction: column;
@@ -513,6 +549,15 @@
 
       <pre id="improved-output" class="prompt-output"></pre>
 
+      <div id="placeholders-block" class="placeholders-block" hidden>
+        <div class="placeholders-header">
+          <h3>Fill placeholders (optional)</h3>
+          <button type="button" id="clear-placeholders-btn" class="placeholder-clear-btn">Clear fields</button>
+        </div>
+        <p class="hint clarify-hint">Fill any slots below to replace matching [brackets] above before copying or reusing.</p>
+        <div id="placeholders-container" class="placeholders-grid"></div>
+      </div>
+
       <div id="assumptions-block" class="assumptions-block" hidden>
         <h3>Assumptions made</h3>
         <ul id="assumptions-list"></ul>
@@ -546,6 +591,9 @@
       const passthroughNote = document.getElementById("passthrough-note");
       const analysisTags = document.getElementById("analysis-tags");
       const improvedOutput = document.getElementById("improved-output");
+      const placeholdersBlock = document.getElementById("placeholders-block");
+      const placeholdersContainer = document.getElementById("placeholders-container");
+      const clearPlaceholdersBtn = document.getElementById("clear-placeholders-btn");
       const assumptionsBlock = document.getElementById("assumptions-block");
       const assumptionsList = document.getElementById("assumptions-list");
       const metaLine = document.getElementById("meta-line");
@@ -556,6 +604,8 @@
       let backupOriginalQuery = null;
       let pendingClarifyQuery = null;
       let pendingQuestions = [];
+      let rawImprovedPrompt = "";
+      let placeholderInputs = [];
       let copyResetTimer = null;
 
       function announce(msg) {
@@ -595,8 +645,67 @@
         clarifyPanel.hidden = true;
         passthroughNote.hidden = true;
         analysisTags.hidden = true;
+        placeholdersBlock.hidden = true;
+        placeholdersContainer.textContent = "";
+        placeholderInputs = [];
+        rawImprovedPrompt = "";
         assumptionsBlock.hidden = true;
         metaLine.hidden = true;
+      }
+
+      function applyPlaceholderValues() {
+        let rendered = rawImprovedPrompt;
+        for (const item of placeholderInputs) {
+          const val = item.input.value.trim();
+          if (val) {
+            rendered = rendered.split(item.token).join(val);
+          }
+        }
+        improvedOutput.textContent = rendered;
+      }
+
+      function renderPlaceholders(promptText) {
+        placeholdersContainer.textContent = "";
+        placeholderInputs = [];
+        const matches = promptText.match(/\[[^\]\r\n]{2,80}\]/g) || [];
+        const seen = new Set();
+        const tokens = [];
+        for (const token of matches) {
+          const inner = token.slice(1, -1).trim();
+          if (!inner || /^\d+$/.test(inner) || seen.has(token)) continue;
+          seen.add(token);
+          tokens.push(token);
+        }
+        if (tokens.length === 0) {
+          placeholdersBlock.hidden = true;
+          return;
+        }
+        tokens.forEach((token, idx) => {
+          const wrapper = document.createElement("div");
+          wrapper.className = "field";
+
+          const inputId = `placeholder-fill-${idx}`;
+          const label = document.createElement("label");
+          label.setAttribute("for", inputId);
+          label.textContent = token.slice(1, -1);
+
+          const isMultiline = /\b(code|snippet|text|data|passage)\b/i.test(token);
+          const input = document.createElement(isMultiline ? "textarea" : "input");
+          if (!isMultiline) {
+            input.type = "text";
+          }
+          input.id = inputId;
+          input.name = inputId;
+          input.autocomplete = "off";
+          input.placeholder = token;
+          input.addEventListener("input", applyPlaceholderValues);
+
+          wrapper.appendChild(label);
+          wrapper.appendChild(input);
+          placeholdersContainer.appendChild(wrapper);
+          placeholderInputs.push({ token, input });
+        });
+        placeholdersBlock.hidden = false;
       }
 
       function renderTags(analysis) {
@@ -729,17 +838,20 @@
 
           backupOriginalQuery = query;
           syncRestoreButton();
-          improvedOutput.textContent = data.improved_prompt || "";
+          rawImprovedPrompt = data.improved_prompt || "";
+          improvedOutput.textContent = rawImprovedPrompt;
 
           if (data.status === "passthrough") {
             passthroughNote.hidden = false;
             renderTags(null);
+            renderPlaceholders("");
             renderAssumptions([]);
             metaLine.hidden = true;
             announce("Query passed through unchanged.");
           } else {
             passthroughNote.hidden = true;
             renderTags(data.analysis);
+            renderPlaceholders(rawImprovedPrompt);
             renderAssumptions(data.assumptions);
             if (data.meta) {
               const cacheLabel = data.meta.cached ? "cached" : "live";
@@ -805,6 +917,14 @@
         });
         const combined = lines.length > 0 ? lines.join("\n\n") : "No extra preferences; use reasonable assumptions.";
         sendImprove(pendingClarifyQuery, combined);
+      });
+
+      clearPlaceholdersBtn.addEventListener("click", () => {
+        for (const item of placeholderInputs) {
+          item.input.value = "";
+        }
+        applyPlaceholderValues();
+        announce("Placeholder fields cleared.");
       });
 
       usePromptBtn.addEventListener("click", () => {

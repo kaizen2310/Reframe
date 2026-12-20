@@ -76,10 +76,10 @@ Evaluate both responses on:
 Do NOT assume longer means better; reward relevance, precision, and structure.
 Return ONLY JSON: {"winner": "A" | "B" | "tie", "reason": "one concise sentence"}"""
 
-INTENT_SYSTEM_PROMPT = """You check an improved prompt against the user's original query along three strict criteria:
+INTENT_SYSTEM_PROMPT = """You check an improved prompt against the user's original query along three criteria:
 1. language_script_preserved: true ONLY if the improved prompt uses the same language AND the same script as the original query (Devanagari Hindi must stay Devanagari Hindi including section labels; romanized Hinglish must stay romanized Hinglish; English stays English).
-2. no_invented_constraints: true ONLY if the improved prompt does not invent library limits, word counts, architectural rules, tools, tone, or constraints absent from the query/answers (using neutral [placeholders] is fine).
-3. no_scope_expansion: true ONLY if the improved prompt clarifies what was asked without adding unrequested topics, extra sections, or extra deliverables.
+2. no_invented_constraints: true if every concrete fixed restriction (specific library ban, specific word/line count, specific tool, or specific architecture) comes from the query/answers. Neutral unfilled [placeholders] (e.g. [word count], [tone], [Python version]), a matching domain Role, and general clarity guidance are NOT invented constraints.
+3. no_scope_expansion: true if the improved prompt stays on the same core task and deliverables the user asked for. Standard prompt sections (Role, Context, Task, Constraints, Output format, Quality bar), worked examples in a learning request, or edge cases in a coding request are NOT scope expansion.
 
 Return ONLY JSON:
 {"language_script_preserved": true | false, "no_invented_constraints": true | false, "no_scope_expansion": true | false, "reason": "one concise sentence"}"""

@@ -11,7 +11,7 @@ from eval.verify_code import extract_python_blocks, verify_answer_code, verify_s
 
 
 def test_extract_python_blocks_handles_fences_and_raw_python() -> None:
-    md = "Intro\n```python\ndef f(x):\n    return x + 1\n```\nDone."
+    md = "Intro\n```python\ndef f(x):\n    return x + 1\n```\nOutput:\n```\nResult: 8.41s\n```\nDone."
     assert extract_python_blocks(md) == ["def f(x):\n    return x + 1"]
     assert extract_python_blocks("def g():\n    return 1") == ["def g():\n    return 1"]
     assert extract_python_blocks("Plain prose without valid syntax: ???") == []

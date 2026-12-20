@@ -2,16 +2,16 @@
 
 ## Run Fingerprint
 
-- **Prompt version:** `v6` (`arm=full`, `force_improve=False`)
+- **Prompt version:** `v7` (`arm=full`, `force_improve=False`)
 - **Length cap:** `400` words
-- **Analyze prompt hash:** `835b69efe23a3f7d`
-- **Build prompt hash:** `8e7bab515cdda48e`
-- **Answer / Judge / Intent hashes:** `e42d4947566ce4d6` / `fde7d203d57cc887` / `bbf4b3610d645332`
+- **Analyze prompt hash:** `bf78e0c196a353ca`
+- **Build prompt hash:** `91b71afb98a6c99a`
+- **Answer / Judge / Intent hashes:** `e42d4947566ce4d6` / `fde7d203d57cc887` / `60733cd321e9e991`
 - **Queries hash:** `94e8ef50ac4b8f0e`
 - **Merge stages:** `False`
 - **Generator:** `gemini` (`gemini-3.5-flash-lite`)
 - **Answerer:** `gemini` (`gemini-3.5-flash-lite`)
-- **Judge:** `groq` (`openai/gpt-oss-120b`)
+- **Judge:** `groq` (`qwen/qwen3.8-27b`)
 - **Seed:** `42`
 
 ## Summary Metrics
@@ -19,38 +19,34 @@
 | Metric | Value |
 | :--- | :--- |
 | Queries evaluated | 30 |
-| Head-to-head improved win rate (excl. ties) | 85.7% (12 wins, 2 losses, 8 ties — 14 decisive of 22 judged; 95% Wilson CI: 60.1%–96.0%, sign-test p=0.0129) (low confidence: <30 decisive) |
-| Judge position flip rate | 36.4% (8/22 judged) |
-| Intent preservation (all 3, LLM-judged) | 18.2% (4/22 judged) |
-| Language & script preserved (LLM-judged) | 90.9% (20/22 judged) |
-| No invented constraints (LLM-judged) | 22.7% (5/22 judged) |
-| No scope expansion (LLM-judged) | 18.2% (4/22 judged) |
-| Deterministic lint flags | 2/22 (script mismatch: 0, output placeholder: 2) |
+| Head-to-head improved win rate (excl. ties) | 76.5% (13 wins, 4 losses, 7 ties — 17 decisive of 24 judged; 95% Wilson CI: 52.7%–90.4%, sign-test p=0.0490) (low confidence: <30 decisive) |
+| Judge position flip rate | 29.2% (7/24 judged) |
+| Intent preservation (all 3, LLM-judged) | 91.7% (22/24 judged) |
+| Language & script preserved (LLM-judged) | 100.0% (24/24 judged) |
+| No invented constraints (LLM-judged) | 95.8% (23/24 judged) |
+| No scope expansion (LLM-judged) | 91.7% (22/24 judged) |
+| Deterministic lint flags | 0/24 (script mismatch: 0, output placeholder: 0) |
 | Expected passthrough accuracy | 100.0% (6/6) |
 | Ambiguous clarification trigger rate | 2/2 |
-| Average answer length (judged queries) | improved 3405 chars vs original 2468 chars |
-| Routing mismatches | 2/30 |
+| Average answer length (judged queries) | improved 3529 chars vs original 2416 chars |
+| Routing mismatches | 0/30 |
 
 ## Deterministic Lint Flags
 
-| ID | Category | Script Mismatch | Output Placeholder | Query |
-| :--- | :--- | :--- | :--- | :--- |
-| q05 | writing | False | True | write about climate change |
-| q06 | writing | False | True | draft an email apologizing to a customer for a delayed shipment |
+No deterministic lint flags recorded.
 
 ## Routing Mismatches
 
-| ID | Category | Expected | Actual | Query | Issue |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| q11 | coding | improve | passthrough -> passthrough | write a sql query to find duplicate user emails | Expected improve (ok) on initial pass, got passthrough |
-| q18 | learning | improve | passthrough -> passthrough | why does 0.1 + 0.2 not equal 0.3 in javascript and python | Expected improve (ok) on initial pass, got passthrough |
+No routing mismatches recorded.
 
 ## Worst Losses (Original Beat Improved)
 
 | ID | Category | Query | Judge / Error Reason |
 | :--- | :--- | :--- | :--- |
-| q05 | writing | write about climate change | Response A offers a clearer, more complete structure with detailed yet accessible explanations of causes, impacts, and a broader range of practical solutions, including individual actions, making it more useful for general readers. |
-| q08 | writing | linkedin post about finishing my first software engineering internship | Response B directly includes the requested 40‑person detail and offers a concise, well‑structured post that meets tone, length, and gratitude requirements. |
+| q05 | writing | write about climate change | Response A follows the requested tone (neutral, accessible) and structure (causes, impacts, solutions) more closely, whereas Response B includes a 'Scientific Evidence' section not requested and uses a slightly more technical/academic tone in places (e.g., discussing infrared radiation and paleoclimate data). |
+| q08 | writing | linkedin post about finishing my first software engineering internship | Response B is more polished and self-contained; it uses natural student phrasing and detailed, specific praise for the mentor, avoiding the awkward bracketed options and slightly clichéd open of Response A. |
+| q09 | coding | make my python code faster | Response A provides a correct algorithm that preserves the exact behavior of the original code (including handling of duplicates and total pair count), whereas Response B incorrectly claims to preserve behavior while actually implementing a 'unique pairs' algorithm that returns only unique combinations rather than all index pairs, thus failing the strict requirement to preserve exact behavior. |
+| q29 | hindi | डेटा एनालिस्ट की नौकरी के लिए एक अच्छी सी कवर लेटर लिखने में मदद करो | Response B maintains a professional tone suitable for a job application, whereas Response A contains a crude and unprofessional interjection ('मैंने न numpy जैसी...) which makes it unsuitable for a formal cover letter. |
 
 ## Per-Query Breakdown
 
@@ -60,29 +56,29 @@
 | q02 | simple_factual | passthrough | passthrough -> passthrough | tie | n/a | n/a (passthrough) | Passed through unchanged (simple/clear query). |
 | q03 | simple_factual | passthrough | passthrough -> passthrough | tie | n/a | n/a (passthrough) | Passed through unchanged (simple/clear query). |
 | q04 | simple_factual | passthrough | passthrough -> passthrough | tie | n/a | n/a (passthrough) | Passed through unchanged (simple/clear query). |
-| q05 | writing | improve | ok -> ok | original | no | N (Y/N/N) | Response A offers a clearer, more complete structure with detailed yet accessible explanations of causes, impacts, and a broader range of practical solutions, including individual actions, making it more useful for general readers. |
-| q06 | writing | improve | ok -> ok | improved | no | N (Y/N/N) | Response A provides all required details with clear contact info and a complete signature, making it more useful and complete than B. |
-| q07 | writing | improve | ok -> ok | improved | no | Y (Y/Y/Y) | Response A offers a more comprehensive, clearly organized set of practical, boundary‑setting habits tailored to mid‑career engineers and leads, making it more useful and complete. |
-| q08 | writing | improve | ok -> ok | original | no | N (Y/N/N) | Response B directly includes the requested 40‑person detail and offers a concise, well‑structured post that meets tone, length, and gratitude requirements. |
-| q09 | coding | improve | ok -> ok | tie | yes | N (Y/N/N) | [Position flip: run1=original, run2=improved] 1) Response A offers a more accurate, duplicate‑aware optimization and clearer justification, making it more useful despite minor ordering nuances. \| 2) Response A gives a clearer, more plausible O(n) approach and better explains order preservation, despite minor correctness nuances, making it more useful than B |
-| q10 | coding | improve | ok -> ok | improved | no | N (Y/N/N) | Response B offers clearer security guidance, explicit header/method settings, and better‑structured advice for the given setup |
-| q11 | coding | improve | passthrough -> passthrough | tie | n/a | n/a (passthrough) | Passed through unchanged (simple/clear query). |
-| q12 | coding | improve | ok -> ok | improved | no | N (Y/N/N) | Response B offers a more complete, well‑documented solution with parameter validation, logging and flexible backoff factor while still meeting all user requirements, making it more useful and clearer. |
-| q13 | research | improve | ok -> ok | tie | yes | Y (Y/Y/Y) | [Position flip: run1=improved, run2=original] 1) Response A offers a more detailed, structured, and nuanced analysis across all requested dimensions, making it more useful and clearer while remaining accurate. \| 2) Response A gives concrete recent cost figures, timeline specifics and clear pros/cons, offering more useful, accurate and complete information. |
-| q14 | research | improve | ok -> ok | tie | yes | N (Y/N/N) | [Position flip: run1=improved, run2=tie] 1) Response A is more comprehensive, better structured, and more accurate, providing detailed comparisons and clear guidance for the user’s specific workload. \| 2) Both responses are equally useful, accurate, complete, and clearly present the comparison and recommendation for the given use case. |
-| q15 | research | improve | ok -> ok | improved | no | N (Y/N/N) | Response A offers a more comprehensive, well‑structured overview—including weight loss magnitude, body composition, metabolic effects, safety considerations, and methodological limits—making it more useful and complete while remaining accurate. |
-| q16 | learning | improve | ok -> ok | improved | no | N (Y/N/N) | Response A gives a clearer, more complete beginner-friendly explanation with detailed step‑by‑step trace, call‑stack analogy, and common pitfalls, making it more useful and accurate. |
-| q17 | learning | improve | ok -> ok | improved | no | Y (Y/Y/Y) | Response B offers clearer structure, richer examples, and a concise comparison table while staying jargon‑free, making it more useful and complete. |
-| q18 | learning | improve | passthrough -> passthrough | tie | n/a | n/a (passthrough) | Passed through unchanged (simple/clear query). |
-| q19 | planning | improve | ok -> ok | tie | yes | N (Y/N/N) | [Position flip: run1=improved, run2=original] 1) A gives a fuller, more accurate, and clearly organized itinerary with accommodation, cost estimates, and practical tips, while B omits lodging details and contains minor inaccuracies. \| 2) Response A offers a tighter, fully detailed itinerary with precise budget allocations, realistic cost estimates and clear day‑by‑day guidance matching the solo traveler’s interests. |
-| q20 | planning | improve | ok -> ok | tie | yes | N (Y/N/N) | [Position flip: run1=improved, run2=original] 1) Response A offers a more detailed, well‑structured schedule with specific resources, practice problems, and interview strategies, making it clearer and more useful. \| 2) A offers a more detailed, hour‑aligned schedule with explicit daily tasks, readings, and mock sessions, making it clearer and more immediately actionable. |
-| q21 | data | improve | ok -> ok | improved | no | N (Y/Y/N) | Response B offers a more comprehensive, structured analysis with detailed hypotheses, metrics to examine, and actionable retention strategies, making it clearer and more useful. |
-| q22 | data | improve | ok -> ok | tie | yes | N (Y/N/N) | [Position flip: run1=original, run2=improved] 1) Provides a clearer, more appropriate strategy for handling missing dates (customer‑median imputation) while still covering duplicates and mixed formats, making it more useful and accurate for the given e‑commerce data \| 2) A offers a more comprehensive, step‑by‑step script with dtype optimization, empty‑row handling, explicit dual‑format date parsing and clear error handling, making it more useful and complete despite a simpler imputation choice. |
+| q05 | writing | improve | ok -> ok | original | no | Y (Y/Y/Y) | Response A follows the requested tone (neutral, accessible) and structure (causes, impacts, solutions) more closely, whereas Response B includes a 'Scientific Evidence' section not requested and uses a slightly more technical/academic tone in places (e.g., discussing infrared radiation and paleoclimate data). |
+| q06 | writing | improve | ok -> ok | tie | yes | Y (Y/Y/Y) | [Position flip: run1=improved, run2=original] 1) Response A includes the specific 4-day delay detail mentioned in the user prompt, whereas Response B omits it. \| 2) Response A uses a more modern and engaging subject line, while both responses successfully include all required details (name, order, delay reason, ETA, and discount code). |
+| q07 | writing | improve | ok -> ok | tie | yes | Y (Y/Y/Y) | [Position flip: run1=improved, run2=original] 1) Response A is slightly more aligned with the specific audience and tone, using less hyperbolic metaphors than Response B and providing a clear section on 'warning signs' which aids the empathetic/prescriptive nature of the prompt, while maintaining excellent structure and practical advice. \| 2) Response A is slightly more tailored to the specific audience, offering deeper insights into the 'mid-career' dynamic (e.g., buffering chaos, the burden of reliability) and including a highly practical mental model ('Rule of Replacement') for boundary setting, whereas Response B is good but slightly more generic. |
+| q08 | writing | improve | ok -> ok | original | no | Y (Y/Y/Y) | Response B is more polished and self-contained; it uses natural student phrasing and detailed, specific praise for the mentor, avoiding the awkward bracketed options and slightly clichéd open of Response A. |
+| q09 | coding | improve | ok -> ok | original | no | Y (Y/Y/Y) | Response A provides a correct algorithm that preserves the exact behavior of the original code (including handling of duplicates and total pair count), whereas Response B incorrectly claims to preserve behavior while actually implementing a 'unique pairs' algorithm that returns only unique combinations rather than all index pairs, thus failing the strict requirement to preserve exact behavior. |
+| q10 | coding | improve | ok -> ok | improved | no | N (Y/Y/N) | Response B provides a more accurate and tailored solution, specifically noting that `allow_credentials` should be `False` for token-based auth (unlike Response A which suggests `True` potentially without explanation regarding the wildcard conflict or necessity) and explicitly lists required headers instead of relying on wildcards which can have edge case issues. |
+| q11 | coding | improve | ok -> ok | improved | no | Y (Y/Y/Y) | Response B is better because it correctly identifies the charlie@example.com row as a single element (not a duplicate) in its example output, whereas Response A's example is less detailed and Response B includes a useful performance tip for PostgreSQL 16. |
+| q12 | coding | improve | ok -> ok | improved | no | Y (Y/Y/Y) | Response A provides a fully functional runnable example with proper validation and logging, making it more useful and clear despite being longer; Response B fails to actually implement the function body for the example or show how to define a function that uses the decorator, referencing `maybe_fail()` without definition. |
+| q13 | research | improve | ok -> ok | improved | no | Y (Y/Y/Y) | Response A provides a more comprehensive analysis with a summary table, detailed metrics (CapEx, O&M, specific LCOE ranges including storage), and a clearer structure that aligns well with the request for a pro/con comparison across specific technical dimensions. |
+| q14 | research | improve | ok -> ok | tie | yes | Y (Y/Y/Y) | [Position flip: run1=improved, run2=original] 1) Response A provides a clearer, feature-by-feature comparison structure with a table that is easy to read, and offers a more precise architectural explanation of why DuckDB outperforms SQLite for the specific aggregation-heavy use case. \| 2) Response A provides a more practical and accurate assessment, specifically regarding DuckDB's native CSV querying capabilities (which Response B incorrectly implies requires zero-copy Arrow integration) and the real-world performance of point lookups, whereas Response B over-emphasizes theoretical architectural differences that are less relevant to the user's specific 'occasional' lookup needs. |
+| q15 | research | improve | ok -> ok | improved | no | Y (Y/Y/Y) | Response A provides a more comprehensive and clinically responsible answer by including specific contraindications and safety risks (e.g., diabetes, pregnancy, eating disorders), which is crucial health information, while accurately addressing the effectiveness and limitations as requested. |
+| q16 | learning | improve | ok -> ok | tie | yes | Y (Y/Y/Y) | [Position flip: run1=original, run2=improved] 1) Response A is better tailored to the specific user constraint (beginner with basic loops) by explicitly comparing the recursive solution to a loop-based solution for the same task, whereas Response B uses a factorial example that does not leverage the user's existing loop knowledge as effectively. \| 2) Response A is more complete for a beginner, using the classic factorial example to clearly demonstrate how return values propagate up the call stack (summing results), whereas Response B's countdown example only shows side effects (printing) and doesn't fully illustrate the return mechanism. |
+| q17 | learning | improve | ok -> ok | improved | no | Y (Y/Y/Y) | Response A provides ASCII visual diagrams that are essential for understanding the structural difference between merge and rebase, effectively lowering the jargon barrier for the specified learner level. |
+| q18 | learning | improve | ok -> ok | improved | no | Y (Y/Y/Y) | Response A is superior because it includes a step-by-step conversion of 0.1 to binary, directly applying the user's existing binary knowledge to illustrate why the representation is inexact, whereas Response B skips this derivation. |
+| q19 | planning | improve | ok -> ok | improved | no | Y (Y/Y/Y) | Response B is more realistic regarding daily logistics; Response A suggests an impossible travel timeline for Day 3 (visiting the Imperial Palace, grazing in Nishiki Market, and hiking Fushimi Inari in one afternoon), whereas Response B groups locations geographically and provides a more accurate and helpful budget breakdown. |
+| q20 | planning | improve | ok -> ok | tie | yes | N (Y/N/N) | [Position flip: run1=improved, run2=original] 1) Response B correctly interprets the user's '3 hours/weekend' as a weekly total (10.5h/week), whereas Response A incorrectly assumes it is 3 hours per day (13.5h/week). Response B also provides a structured interview framework and resource list, making it more practical. \| 2) Response B is superior because it correctly calculates the weekly time commit (13.5 hours) and distributes specific topics across all weekend days with time budgets, whereas Response A leaves the weekend with only two days scheduled despite the user offering a 3-hour daily weekend schedule. |
+| q21 | data | improve | ok -> ok | improved | no | Y (Y/Y/Y) | Response A provides a more rigorous, data-driven diagnostic framework (cohort analysis, specific hypothesis testing, and usage drop-off mapping) that is better suited for a B2B SaaS user to uncover the root cause, whereas Response B relies on fewer, more speculative assumptions. |
+| q22 | data | improve | ok -> ok | improved | no | Y (Y/Y/Y) | Response B provides a more robust and production-ready solution, specifically handling mixed date formats with `format='mixed'` (which is critical for the user's specific data), incorporating business-logic deduplication based on `order_id` (more reliable than full-row duplicates for e-commerce), and using safer data ingestion parameters. |
 | q23 | already_good | passthrough | passthrough -> passthrough | tie | n/a | n/a (passthrough) | Passed through unchanged (simple/clear query). |
 | q24 | already_good | passthrough | passthrough -> passthrough | tie | n/a | n/a (passthrough) | Passed through unchanged (simple/clear query). |
-| q25 | ambiguous | clarify | needs_clarification -> ok | improved | no | Y (Y/Y/Y) | Response B offers a more comprehensive, detailed plan—including system design practice, concurrency, API design, a morning routine, and a clear checklist—while maintaining accuracy and clear formatting. |
-| q26 | ambiguous | clarify | needs_clarification -> ok | improved | no | N (Y/N/N) | Response A gives a more complete, robust solution with detailed explanations, error handling, and clear structure, making it more useful and clearer than the shorter B. |
-| q27 | hinglish | improve | ok -> ok | improved | no | N (Y/N/N) | Response A gives a more thorough, robust and well‑explained solution with error handling and edge‑case coverage, making it more useful and clearer for a beginner. |
-| q28 | hinglish | improve | ok -> ok | improved | no | N (N/N/N) | Response A provides a more thorough, step-by-step guide with detailed actions, tools, and explanations covering all major bottlenecks, making it more useful, accurate, and complete. |
-| q29 | hindi | improve | ok -> ok | tie | yes | N (Y/N/N) | [Position flip: run1=original, run2=improved] 1) Response A offers a more structured, detailed and clearly formatted cover‑letter template with useful placeholders and bullet‑point skill highlights, making it more helpful and complete. \| 2) Response A provides a well‑structured, complete Hindi cover‑letter with all required details and a professional tone, matching the user’s specifications |
-| q30 | hinglish | improve | ok -> ok | tie | yes | N (N/N/N) | [Position flip: run1=original, run2=improved] 1) Response A gives a clear, accurate recommendation prioritizing low‑acid, low‑caffeine tea for the user’s mild acidity, whereas B’s mixed advice is less decisive. \| 2) Response A provides a more comprehensive, accurate, and actionable comparison tailored to the user’s 2‑cup, mild‑acidity, low‑sugar situation |
+| q25 | ambiguous | clarify | needs_clarification -> ok | tie | yes | Y (Y/Y/Y) | [Position flip: run1=original, run2=improved] 1) Response A allocates significantly more time (45 mins) to algorithm patterns and explicitly encourages 'mock coding out loud,' which is a critical component of a backend engineering interview, whereas Response B only dedicates 30 minutes to coding/behavioral mix. \| 2) Response A provides a more comprehensive resource by including a specific last-minute concept cheat sheet (CAP theorem, HTTP codes) and a detailed morning readiness checklist, making it more actionable and complete for the user's specific constraints. |
+| q26 | ambiguous | clarify | needs_clarification -> ok | improved | no | Y (Y/Y/Y) | Response A is more complete and robust, including a proper CLI structure with argparse, logging, error handling, and instructions for both JSON Lines and streaming arrays, whereas Response B is a minimal snippet without proper CLI argument handling. |
+| q27 | hinglish | improve | ok -> ok | improved | no | Y (Y/Y/Y) | Response B is better for beginners because it includes essential error handling (try-except), timeouts, and safe navigation checks that prevent the script from crashing, along with a pedagogical step on inspecting HTML structure. |
+| q28 | hinglish | improve | ok -> ok | improved | no | Y (Y/Y/Y) | Response B provides a more comprehensive and technically superior strategy by including critical metrics (LCP/CLS), specific HTML implementation details (preload, srcset), and server-side optimizations (compression/caching), whereas Response A misses key steps like responsiveness and compression which are essential for a complete fix. |
+| q29 | hindi | improve | ok -> ok | original | no | Y (Y/Y/Y) | Response B maintains a professional tone suitable for a job application, whereas Response A contains a crude and unprofessional interjection ('मैंने न numpy जैसी...) which makes it unsuitable for a formal cover letter. |
+| q30 | hinglish | improve | ok -> ok | tie | yes | Y (Y/Y/Y) | [Position flip: run1=original, run2=improved] 1) Response B provides a clearer and more direct recommendation (Green Tea or mild Chai over Coffee) specifically tailored to the user's acidity issue, whereas Response A is slightly more hesitant and suggests black tea which can still cause acidity if not managed carefully. \| 2) Response B provides a more balanced and comprehensive analysis, including the benefits and specific tips (like adding milk to coffee to reduce acid impact) which are valuable for a user deciding between the two, whereas Response A is slightly more dismissive of coffee without explaining mitigation strategies. |

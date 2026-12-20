@@ -20,8 +20,12 @@ from typing import Any
 
 SUPPORTED_CODING_IDS = ("q09", "q11", "q12", "h03")
 
-_PYTHON_FENCE_RE = re.compile(
-    r"```(?:python|py)?\s*\r?\n(.*?)```",
+_EXPLICIT_PYTHON_FENCE_RE = re.compile(
+    r"```(?:python|py)\s*\r?\n(.*?)```",
+    re.IGNORECASE | re.DOTALL,
+)
+_ANY_FENCE_RE = re.compile(
+    r"```(?:\w+)?\s*\r?\n(.*?)```",
     re.IGNORECASE | re.DOTALL,
 )
 _SQL_FENCE_RE = re.compile(
@@ -302,10 +306,21 @@ class QueryCodeReport:
 
 
 def extract_python_blocks(markdown_text: str) -> list[str]:
-    """Extract Python fenced code blocks (or unlabelled code blocks) from markdown."""
-    blocks = [m.group(1).strip() for m in _PYTHON_FENCE_RE.finditer(markdown_text) if m.group(1).strip()]
-    if blocks:
-        return blocks
+    """Extract Python fenced code blocks (falling back to unlabelled fences or raw Python)."""
+    explicit = [
+        m.group(1).strip()
+        for m in _EXPLICIT_PYTHON_FENCE_RE.finditer(markdown_text)
+        if m.group(1).strip()
+    ]
+    if explicit:
+        return explicit
+    any_blocks = [
+        m.group(1).strip()
+        for m in _ANY_FENCE_RE.finditer(markdown_text)
+        if m.group(1).strip()
+    ]
+    if any_blocks:
+        return any_blocks
     stripped = markdown_text.strip()
     if stripped:
         try:

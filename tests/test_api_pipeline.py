@@ -401,6 +401,7 @@ def test_index_html_served_without_external_scripts_or_keys(tmp_path: Path) -> N
         assert "Reframe" in html
         assert "Use this prompt" in html
         assert "Restore original" in html
+        assert "Fill placeholders (optional)" in html
         assert "Your query was already clear, so it was left as is." in html
         assert 'src="http' not in html.lower()
         assert "GEMINI_API_KEY" not in html

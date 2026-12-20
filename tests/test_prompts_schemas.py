@@ -106,7 +106,7 @@ def test_prompt_formatting_wraps_tags_and_omits_empty_answers() -> None:
 
 
 def test_prompts_contain_expected_guardrails_and_modes() -> None:
-    assert PROMPT_VERSION == "v6"
+    assert PROMPT_VERSION == "v7"
     assert "Do NOT answer" in ANALYZE_PROMPT
     assert "Do NOT answer" in BUILD_PROMPT
     assert "Example A" in BUILD_PROMPT

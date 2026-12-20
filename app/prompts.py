@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from app.schemas import AnalysisResult, ImproveMode
 
-PROMPT_VERSION = "v6"
+PROMPT_VERSION = "v7"
 
 ANALYZE_PROMPT = """You are an intent analyst for a prompt-improvement tool. You receive a rough query that a user intends to send to an AI assistant. Do NOT answer it and do NOT do the task. Analyze it and return ONLY a JSON object, with no markdown and no commentary, using exactly these keys:
 
@@ -21,8 +21,9 @@ ANALYZE_PROMPT = """You are an intent analyst for a prompt-improvement tool. You
 - desired_output: the kind of output the user probably wants
 
 Rules:
-- "simple" means ONLY a quick factual lookup (e.g., "What is the capital of France?"), a narrow bounded definition (e.g., "Define idempotency in HTTP APIs in two sentences."), or an already detailed, self-contained prompt where extra structure would not help.
-- A query that already states its task, its output format and its constraints (for example a role, a count and a format) is "simple": extra structure would not help, so it is returned unchanged.
+- "simple" means ONLY a quick factual lookup (e.g., "What is the capital of France?", "What does HTTP status 429 mean?"), a narrow bounded definition (e.g., "Define idempotency in HTTP APIs in two sentences."), or an already detailed, self-contained prompt where extra structure would not help.
+- A query that already states its task, its output format, and its explicit constraints (for example a role or audience, exact count/length, and format) is "simple": extra structure would not help, so it is returned unchanged.
+- Short creation, coding, or explanation requests (such as "write a sql query to...", "write a python function to...", "why does 0.1 + 0.2 not equal 0.3...", or writing a message/greeting/post without recipient, tone, or length—even in Hindi/Hinglish) are "complex", NOT "simple", whenever key details like target dialect/schema, edge cases, learner level, tone, or format are missing.
 - Broad, open-ended, or underspecified requests (such as "write about climate change", "explain recursion to me", "make my python code faster", or "plan a 3 day trip to Kyoto on a budget") are ALWAYS "complex", NOT "simple".
 - "high" ambiguity means a reasonable person could read the query in several completely different ways because BOTH the specific topic/domain AND the specific task are missing (for example: "help me prepare for tomorrow", "fix my code it keeps crashing", or "should I switch?").
 - If the core topic and task ARE recognizable (for example: "write about climate change", "explain recursion to me", "plan a 3 day trip to Kyoto on a budget") and missing preferences such as audience, length, tone, or focus can be handled cleanly with [placeholders] or assumptions, set complexity to "complex", ambiguity to "medium" (NEVER "high"), and clarifying_questions to [].
@@ -35,7 +36,7 @@ _BUILD_PROMPT_BASE = """You are a prompt engineer. You receive a user's rough qu
 Faithfulness rules:
 - Preserve the user's intent, scope, and language.
 - Language: write the improved prompt in the same language and the same script as the user's query. A Devanagari Hindi query gets a Devanagari Hindi prompt, including the section labels. A romanized Hinglish query gets a romanized Hinglish prompt; English technical terms are fine inside it. Never switch to English or to another script.
-- Placeholders: a [placeholder] marks a detail the user fills in before sending the prompt. Never write instructions that ask the assistant to produce a template, a draft with blanks, or text containing [bracketed placeholders]. Describe the Output format positively as a finished deliverable (e.g. "Deliver a complete, ready-to-send email"), without even mentioning the word "placeholder" in Output format.
+- Placeholders: a [placeholder] marks a detail the user fills in before sending the prompt. Your improved prompt must ask the assistant for a finished, complete deliverable—never a template or fill-in-the-blank draft. In Output format, describe only the finished result positively (e.g. "Deliver a complete, ready-to-send email with a clear subject line and full body text"); do not include disclaimers about blanks, brackets, or missing details.
 - No invented constraints: constraints must come from the query or the user's answers. Do not add library limits (for example "standard library only"), architectural assumptions (for example "streaming"), word counts, tone, tools or deliverables the user did not mention. If such a detail would matter, use a [placeholder] or leave it out.
 - Scope: clarify and structure what the user asked. Do not add topics, sections or extra deliverables they did not ask for or clearly imply.
 - Do not invent facts, names, numbers, technologies, or files the user did not provide.
@@ -80,7 +81,7 @@ Output JSON:
 Example E (Devanagari Hindi request):
 Query: छोटे व्यवसाय के लिए ग्राहक शिकायत का विनम्र उत्तर लिखो
 Output JSON:
-{"improved_prompt": "भूमिका: एक अनुभवी ग्राहक सहायता विशेषज्ञ के रूप में लिखें।\\n\\nसंदर्भ: मैं [व्यवसाय का प्रकार] चलाता हूँ और मुझे [ग्राहक की समस्या] के बारे में आई शिकायत का उत्तर देना है।\\n\\nकार्य: ग्राहक की असुविधा को स्वीकार करते हुए एक विनम्र, सहानुभूतिपूर्ण और समाधान-केंद्रित उत्तर लिखें।\\n\\nशर्तें:\\n- भाषा और शैली: सरल और शिष्ट हिंदी\\n- लंबाई: [शब्द सीमा, यदि आवश्यक हो]\\n- समाधान या अगला कदम: [प्रस्तावित समाधान, जैसे रिफंड या बदलाव]\\n\\nआउटपुट प्रारूप: सीधे भेजने के लिए तैयार एक पूर्ण, पॉलिश किया हुआ संदेश दें (आउटपुट में कोई खाली स्थान या ब्रैकेट न छोड़ें)।", "assumptions": ["माना गया कि उत्तर सीधे ग्राहक को भेजने के लिए है"]}
+{"improved_prompt": "भूमिका: एक अनुभवी ग्राहक सहायता विशेषज्ञ के रूप में लिखें।\\n\\nसंदर्भ: मैं [व्यवसाय का प्रकार] चलाता हूँ और मुझे [ग्राहक की समस्या] के बारे में आई शिकायत का उत्तर देना है।\\n\\nकार्य: ग्राहक की असुविधा को स्वीकार करते हुए एक विनम्र, सहानुभूतिपूर्ण और समाधान-केंद्रित उत्तर लिखें।\\n\\nशर्तें:\\n- भाषा और शैली: सरल और शिष्ट हिंदी\\n- लंबाई: [शब्द सीमा, यदि आवश्यक हो]\\n- समाधान या अगला कदम: [प्रस्तावित समाधान, जैसे रिफंड या बदलाव]\\n\\nआउटपुट प्रारूप: सीधे भेजने के लिए तैयार एक पूर्ण, पॉलिश किया हुआ संदेश दें।", "assumptions": ["माना गया कि उत्तर सीधे ग्राहक को भेजने के लिए है"]}
 
 Return ONLY JSON: {"improved_prompt": "...", "assumptions": ["..."]}"""
 

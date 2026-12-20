@@ -106,25 +106,29 @@ uv run python eval/verify_code.py --state eval/progress.json
 
 `eval/progress.json` records a **Run Fingerprint** (`prompt_version`, `arm`, `force_improve`, `length_cap`, SHA-256 hashes of `ANALYZE_PROMPT`, `BUILD_PROMPT`, `MERGE_PROMPT`, `NAIVE_SYSTEM_PROMPT`, `ANSWER_SYSTEM_PROMPT`, `JUDGE_SYSTEM_PROMPT`, `INTENT_SYSTEM_PROMPT`, and the `queries*.json` file, plus `merge_stages`, provider/model IDs, and RNG `seed`). If any of those change between runs, `eval/run_eval.py` refuses to resume stale results unless you pass `--reset` or delete the state file.
 
-### Evaluation Results (`v6`, 400-word cap, swapped double judging)
+### Evaluation Results (`v5`–`v7`, 400-word cap, swapped double judging)
 
-- **Setup:** Both original and candidate prompts were answered with `gemini-3.5-flash-lite` under a symmetric `--length-cap 400` word limit (code blocks excluded). Each judged pair was scored twice in swapped A/B positions by a separate Groq model family (disagreements resolve to `tie`, making judge position bias measurable as flip rate), alongside a 3-axis split intent check (`language_script_preserved`, `no_invented_constraints`, `no_scope_expansion`) and deterministic no-LLM lints (Devanagari parity and `"placeholder"` in `Output format`).
+- **Setup:** Both original and candidate prompts were answered with `gemini-3.5-flash-lite` (plus a 10-query `gemini-4-hydrogen` subset on `v6`) under a symmetric `--length-cap 400` word limit (code blocks excluded). Each judged pair was scored twice in swapped A/B positions by a separate Groq model family (disagreements resolve to `tie`, making judge position bias measurable as flip rate), alongside a 3-axis split intent check (`language_script_preserved`, `no_invented_constraints`, `no_scope_expansion`), deterministic no-LLM lints (Devanagari parity and `"placeholder"` in `Output format`), and deterministic code/SQL checks via `eval/verify_code.py`.
 
-| Run | Judge (`groq`) | Decisive / Judged | Win Rate vs Raw (excl. ties) | 95% Wilson CI | Sign-test p | Flip Rate | Lint Flags | Passthrough (`q23`/simple) |
+| Run | Judge (`groq`) | Decisive / Judged | Win Rate vs Raw (excl. ties) | 95% Wilson CI | Sign-test p | Flip Rate | Lint Flags | Routing Mismatches |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`v5` dev** (`eval/results_v5_dev.md`) | `openai/gpt-oss-120b` | 12 / 22 | 83.3% (10W / 2L / 10T) | 55.2%–95.3% | 0.0386 | 45.5% (10/22) | 3/22 | 83.3% (5/6) |
-| **`v6` dev** (`eval/results.md`) | `openai/gpt-oss-120b` | 14 / 22 | 85.7% (12W / 2L / 8T) | 60.1%–96.0% | 0.0129 | 36.4% (8/22) | 2/22 | 100.0% (6/6) |
-| **`v5` held-out** (`eval/results_v5_heldout.md`) | `openai/gpt-oss-120b` | 5 / 8 | 100.0% (5W / 0L / 3T) | 56.6%–100.0% | 0.0625 | 37.5% (3/8) | 2/8 | 100.0% (2/2) |
-| **`v6` held-out** (`eval/results_v6_heldout.md`) | `openai/gpt-oss-120b` | 7 / 8 | 100.0% (7W / 0L / 1T) | 64.6%–100.0% | 0.0156 | 12.5% (1/8) | 0/8 | 100.0% (2/2) |
-| **`naive` dev** (`eval/results_naive.md`) | `qwen/qwen3.8-27b` | 21 / 30 | 38.1% (8W / 13L / 9T) | 20.8%–59.1% | 0.3833 | 30.0% (9/30) | 0/30 | 0.0% (0/6) |
-| **`merged` dev** (`eval/results_merged.md`) | `openai/gpt-oss-20b` | 14 / 24 | 100.0% (14W / 0L / 10T) | 78.5%–100.0% | 0.0001 | 41.7% (10/24) | 5/24 | 83.3% (5/6) |
+| **`v5` dev** (`eval/results_v5_dev.md`) | `openai/gpt-oss-120b` | 12 / 22 | 83.3% (10W / 2L / 10T) | 55.2%–95.3% | 0.0386 | 45.5% (10/22) | 3/22 | 3/30 |
+| **`v6` dev** (`eval/archive/results_v6_dev.md`) | `openai/gpt-oss-120b` | 14 / 22 | 85.7% (12W / 2L / 8T) | 60.1%–96.0% | 0.0129 | 36.4% (8/22) | 2/22 | 2/30 |
+| **`v7` dev** (`eval/results.md`) | `qwen/qwen3.8-27b` | 17 / 24 | 76.5% (13W / 4L / 7T) | 52.7%–90.4% | 0.0490 | 29.2% (7/24) | 0/24 | 0/30 |
+| **`v6` held-out** (`eval/archive/results_v6_heldout.md`) | `openai/gpt-oss-120b` | 7 / 8 | 100.0% (7W / 0L / 1T) | 64.6%–100.0% | 0.0156 | 12.5% (1/8) | 0/8 | 2/12 |
+| **`v7` held-out** (`eval/results_v7_heldout.md`) | `openai/gpt-oss-20b` | 7 / 10 | 71.4% (5W / 2L / 3T) | 35.9%–91.8% | 0.4531 | 30.0% (3/10) | 0/10 | 0/12 |
+| **`v6` 10-query `gemini-4-hydrogen`** (`eval/results_stronger_ans.md`) | `openai/gpt-oss-20b` | 8 / 10 | 75.0% (6W / 2L / 2T) | 40.9%–92.9% | 0.2891 | 20.0% (2/10) | 1/10 | 0/10 |
+| **`naive` dev** (`eval/results_naive.md`) | `qwen/qwen3.8-27b` | 21 / 30 | 38.1% (8W / 13L / 9T) | 20.8%–59.1% | 0.3833 | 30.0% (9/30) | 0/30 | 8/30 |
+| **`merged` dev** (`eval/results_merged.md`) | `openai/gpt-oss-20b` | 14 / 24 | 100.0% (14W / 0L / 10T) | 78.5%–100.0% | 0.0001 | 41.7% (10/24) | 5/24 | 3/30 |
 
+- **Head-to-head `full` (`v6`) vs `naive` (`eval/results_full_vs_naive.md`, judge `openai/gpt-oss-120b`):**
+  - **All 30 paired:** `full` won **70.0%** (`14 full, 6 naive, 10 ties` — 20 decisive; 95% Wilson CI `48.1%–85.5%`, `p=0.1153`), flip rate `30.0%` (`9/30`).
+  - **Shared `ok -> ok` only (20):** `full` won **71.4%** (`10 full, 4 naive, 6 ties` — 14 decisive; 95% Wilson CI `45.4%–88.3%`, `p=0.1796`).
 - **Key takeaways:**
-  - `naive` prompt rewriting hurt overall (`38.1%`, `8W / 13L / 9T` on 21 decisive of 30; CI `20.8%–59.1%`), losing especially on simple lookups, already-good prompts, ambiguous requests, and Hinglish/Hindi.
-  - Two-stage `v6` fixed `q23` (`100%` passthrough on both dev `6/6` and held-out `2/2`), achieved `0` Devanagari script mismatches across dev and held-out, dropped held-out lint flags to `0/8` (from `2/8` on `v5`), and outperformed single-call `merged` on lint flags (`2/22` vs `5/24`), clarification rate (`2/2` vs `1/2`), and split intent (`18.2%`, `4/22` vs `4.2%`, `1/24`).
-  - Forcing Stage 2 (`--force-improve` on `q10`, `q11`, `q18`) won on `q11` and `q18` (`2 wins, 0 losses, 1 tie` on 2 decisive of 3; CI `34.2%–100.0%`), confirming they should keep their `improve` labels while tightening Stage 1 in a future prompt revision.
-  - Executing saved coding answers revealed bugs the LLM judge missed: for `q09`, the original `find_pairs` passed 5/5 duplicate and order tests while the improved `find_pairs` failed 4/5 despite a judge tie; for `q12`, the original usage example contained a `SyntaxError` while the improved code compiled and passed retry tests.
-- **Limitations:** Every run has fewer than 30 decisive pairs (`low confidence`), uses free-tier `gemini-3.5-flash-lite` as the answerer, relies on an LLM judge with non-trivial position bias (`12.5%–45.5%` flip rates), and `naive`/`merged` used different Groq judge models (`qwen/qwen3.8-27b` and `openai/gpt-oss-20b`) due to Groq's `100` RPD per-model limit. Direct head-to-head `full` vs `naive` (`--compare-states`) and the 10-query stronger-answerer subset (`gemini-4-hydrogen`) remain to be run once daily free-tier quotas reset.
+  - `naive` prompt rewriting hurt overall (`38.1%`, `8W / 13L / 9T` on 21 decisive of 30; CI `20.8%–59.1%`) and broke passthrough (`0/6`) and clarification (`0/2`), losing head-to-head to `full` (`70.0%`, `14W / 6L / 10T`).
+  - **`v7`** eliminated all deterministic lint flags (`0/24` dev, `0/10` held-out) and all routing mismatches (`0/30` dev, `0/12` held-out, keeping `6/6` dev + `2/2` held-out passthroughs and `2/2` clarifications while routing `q11`, `q18`, `h03`, and `h10` to `improve`), with `91.7%` (`22/24`) split-intent preservation on dev and `100.0%` (`24/24`) script preservation.
+  - Executing saved coding/SQL answers via `eval/verify_code.py` caught bugs LLM judges missed: on `v7` dev, `q11` SQL passed `1/1` on both arms, `q09` failed duplicate-order checks (`3/5` orig, `2/5` imp), and `q12` `imp` hit a `NameError: name 'Any' is not defined` despite winning the judge vote; on `v6` `gemini-4-hydrogen`, both `q09` (`5/5`) and `q12` (`4/4`) passed; on `v7` held-out, `h03` passed `8/8` on both arms.
+- **Limitations:** Every run has fewer than 30 decisive pairs (`low confidence`), relies on free-tier answerers (`gemini-3.5-flash-lite`, plus 10 queries on `gemini-4-hydrogen`) and Groq LLM judges with `12.5%–45.5%` position flip rates, and cross-version runs used different available Groq judge models (`openai/gpt-oss-120b`, `openai/gpt-oss-20b`, `qwen/qwen3.8-27b`) due to Groq's `100` RPD per-model limit.
 
 ### How to Read `eval/results.md`
 
