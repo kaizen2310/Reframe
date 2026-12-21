@@ -1563,12 +1563,51 @@ def main() -> None:
         help="Exact model ID for answerer provider. Default: gemini-3.5-flash-lite.",
     )
     parser.add_argument(
+        "--judge-provider",
+        type=str,
+        default="groq",
+        help="Strict judge provider (no fallback). Default: groq.",
+    )
+    parser.add_argument(
+        "--judge-model",
+        type=str,
+        default="openai/gpt-oss-120b",
+        help="Exact model ID for judge provider. Default: openai/gpt-oss-120b.",
+    )
+    parser.add_argument(
         "--sleep-on-exhaustion",
         action="store_true",
         help="Sleep and retry when quota is exhausted instead of stopping immediately.",
     )
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
+
+    base_cfg = load_settings()
+    providers = dict(base_cfg.providers)
+    gen_name = args.generator_provider.strip().lower()
+    ans_name = args.answer_provider.strip().lower()
+    judge_name = args.judge_provider.strip().lower()
+    for role, pname in (
+        ("Generator", gen_name),
+        ("Answer", ans_name),
+        ("Judge", judge_name),
+    ):
+        if pname not in providers or not providers[pname].is_configured:
+            raise SystemExit(
+                f"{role} provider {pname!r} is not configured in .env; stopping (no fallback)."
+            )
+    providers[gen_name] = providers[gen_name].model_copy(update={"model": args.generator_model})
+    providers[ans_name] = providers[ans_name].model_copy(update={"model": args.answer_model})
+    providers[judge_name] = providers[judge_name].model_copy(update={"model": args.judge_model})
+    eval_cfg = base_cfg.model_copy(
+        update={
+            "primary_provider": gen_name,
+            "answer_provider": ans_name,
+            "judge_provider": judge_name,
+            "fallback_providers": [],
+            "providers": providers,
+        }
+    )
 
     if args.compare_states:
         compare_saved_arms(
@@ -1580,32 +1619,11 @@ def main() -> None:
             arm_names=(args.arm_names[0], args.arm_names[1]),
             seed=args.seed,
             reset=args.reset,
+            sleep_on_exhaustion=args.sleep_on_exhaustion,
+            settings=eval_cfg,
         )
         print(f"Wrote comparison report to {args.results}")
         return
-
-    base_cfg = load_settings()
-    providers = dict(base_cfg.providers)
-    gen_name = args.generator_provider.strip().lower()
-    ans_name = args.answer_provider.strip().lower()
-    if gen_name not in providers or not providers[gen_name].is_configured:
-        raise SystemExit(
-            f"Generator provider {gen_name!r} is not configured in .env; stopping (no fallback)."
-        )
-    if ans_name not in providers or not providers[ans_name].is_configured:
-        raise SystemExit(
-            f"Answer provider {ans_name!r} is not configured in .env; stopping (no fallback)."
-        )
-    providers[gen_name] = providers[gen_name].model_copy(update={"model": args.generator_model})
-    providers[ans_name] = providers[ans_name].model_copy(update={"model": args.answer_model})
-    eval_cfg = base_cfg.model_copy(
-        update={
-            "primary_provider": gen_name,
-            "answer_provider": ans_name,
-            "fallback_providers": [],
-            "providers": providers,
-        }
-    )
 
     ids = [part.strip() for part in args.ids.split(",") if part.strip()] if args.ids else None
     length_cap = args.length_cap if args.length_cap > 0 else None
