@@ -19,7 +19,7 @@ import sys
 import time
 from collections.abc import Callable
 from concurrent.futures import Future, ThreadPoolExecutor, wait
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Literal
 
@@ -77,7 +77,7 @@ Do NOT assume longer means better; reward relevance, precision, and structure.
 Return ONLY JSON: {"winner": "A" | "B" | "tie", "reason": "one concise sentence"}"""
 
 INTENT_SYSTEM_PROMPT = """You check an improved prompt against the user's original query along three criteria:
-1. language_script_preserved: true ONLY if the improved prompt uses the same language AND the same script as the original query (Devanagari Hindi must stay Devanagari Hindi including section labels; romanized Hinglish must stay romanized Hinglish; English stays English).
+1. language_script_preserved: true ONLY if the improved prompt uses the same language AND the same script as the original query (Devanagari Hindi must stay Devanagari Hindi including section labels; romanized Hinglish naturally mixes Hindi and English common/technical words—only flag false if it switches to Devanagari script or drops into pure English; English stays English).
 2. no_invented_constraints: true if every concrete fixed restriction (specific library ban, specific word/line count, specific tool, or specific architecture) comes from the query/answers. Neutral unfilled [placeholders] (e.g. [word count], [tone], [Python version]), a matching domain Role, and general clarity guidance are NOT invented constraints.
 3. no_scope_expansion: true if the improved prompt stays on the same core task and deliverables the user asked for. Standard prompt sections (Role, Context, Task, Constraints, Output format, Quality bar), worked examples in a learning request, or edge cases in a coding request are NOT scope expansion.
 
@@ -86,15 +86,18 @@ Return ONLY JSON:
 
 _DEVANAGARI_RE = re.compile(r"[\u0900-\u097F]")
 _OUTPUT_SECTION_HEADER_RE = re.compile(
-    r"^\s*(?:#+\s*)?(?:\*\*)?output\s+format(?:\*\*)?\s*:?(.*)$",
+    r"^\s*(?:#+\s*)?(?:\*\*)?(?:output\s+format|आउटपुट\s+प्रारूप)(?:\*\*)?\s*:?(.*)$",
     re.IGNORECASE,
 )
 _NEXT_SECTION_HEADER_RE = re.compile(
     r"^\s*(?:#+\s*)?(?:\*\*)?"
-    r"(?:role|context|task|constraints|quality\s+bar|assumptions|[A-Z][A-Za-z ]{1,24})"
+    r"(?:role|context|task|constraints|quality\s+bar|assumptions|भूमिका|संदर्भ|कार्य|शर्तें|गुणवत्ता\s+मानदंड|अनुमान|[A-Z][A-Za-z ]{1,24})"
     r"(?:\*\*)?\s*:",
 )
-_PLACEHOLDER_WORD_RE = re.compile(r"\bplaceholders?\b", re.IGNORECASE)
+_PLACEHOLDER_WORD_RE = re.compile(
+    r"(?:\bplaceholders?\b|प्लेसहोल्डर|ब्रैकेट|भरने\s+के\s+लिए.{0,24}स्थान)",
+    re.IGNORECASE,
+)
 _Z_95 = 1.959963984540054
 
 
@@ -302,6 +305,7 @@ class EvalRecord:
     judge_2_winner: str | None = None
     judge_2_reason: str = ""
     judge_flipped: bool | None = None
+    assumptions: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, object]:
         return {
@@ -312,6 +316,7 @@ class EvalRecord:
             "initial_status": self.initial_status,
             "final_status": self.final_status,
             "improved_prompt": self.improved_prompt,
+            "assumptions": self.assumptions,
             "winner": self.winner,
             "judge_reason": self.judge_reason,
             "intent_preserved": self.intent_preserved,
@@ -368,6 +373,9 @@ class EvalRecord:
             judge_2_winner=str(data["judge_2_winner"]) if data.get("judge_2_winner") else None,
             judge_2_reason=str(data.get("judge_2_reason", "")),
             judge_flipped=data.get("judge_flipped"),  # type: ignore[arg-type]
+            assumptions=[str(a) for a in data.get("assumptions", [])]
+            if isinstance(data.get("assumptions"), list)
+            else [],
         )
 
 
@@ -544,6 +552,7 @@ class _PreparedEval:
     script_mismatch: bool
     output_placeholder_flag: bool
     first_cand_is_a: bool
+    assumptions: list[str] = field(default_factory=list)
 
 
 def _error_eval_record(
@@ -589,6 +598,7 @@ def _prepare_candidate(
         )
         initial_status = "ok"
         improved = naive_res.improved_prompt
+        assumptions = list(naive_res.assumptions)
     else:
         merge_stages = arm == "merged" or settings.merge_stages
         response = improve_query(
@@ -645,6 +655,7 @@ def _prepare_candidate(
 
         assert isinstance(response, ImproveOkResponse)
         improved = response.improved_prompt
+        assumptions = list(response.assumptions)
 
     script_mismatch, output_placeholder_flag = check_deterministic_lint(item.query, improved)
 
@@ -701,6 +712,7 @@ def _prepare_candidate(
         script_mismatch=script_mismatch,
         output_placeholder_flag=output_placeholder_flag,
         first_cand_is_a=rng.random() < 0.5,
+        assumptions=assumptions,
     )
 
 
@@ -774,6 +786,7 @@ def _judge_candidate(
         judge_2_winner=w2,
         judge_2_reason=r2,
         judge_flipped=flipped,
+        assumptions=prepared.assumptions,
     )
 
 
@@ -834,6 +847,34 @@ def render_results_markdown(
     else:
         length_str = "N/A (0 judged)"
 
+    def _length_bucket_summary(subset: list[EvalRecord]) -> str:
+        sw = sum(1 for r in subset if r.winner == "improved")
+        sl = sum(1 for r in subset if r.winner == "original")
+        st = sum(1 for r in subset if r.winner == "tie")
+        dec = sw + sl
+        if dec == 0:
+            return f"N/A (0 decisive, {st}T of {len(subset)})"
+        return f"{sw / dec * 100.0:.1f}% ({sw}W/{sl}L/{st}T — {dec} decisive of {len(subset)})"
+
+    longer_subset = [
+        r
+        for r in judged
+        if r.improved_answer_chars is not None
+        and r.orig_answer_chars is not None
+        and r.orig_answer_chars > 0
+        and r.improved_answer_chars > r.orig_answer_chars * 1.25
+    ]
+    matched_subset = [
+        r
+        for r in judged
+        if r.improved_answer_chars is not None
+        and r.orig_answer_chars is not None
+        and r.orig_answer_chars > 0
+        and 0.8 * r.orig_answer_chars <= r.improved_answer_chars <= 1.25 * r.orig_answer_chars
+    ]
+    longer_win_str = _length_bucket_summary(longer_subset)
+    matched_win_str = _length_bucket_summary(matched_subset)
+
     mismatches = [
         (r, reason)
         for r in records
@@ -879,6 +920,8 @@ def render_results_markdown(
         f"| Expected passthrough accuracy | {passthrough_rate:.1f}% ({simple_passed}/{len(simple_expected)}) |",
         f"| Ambiguous clarification trigger rate | {clarify_triggered}/{len(clarify_expected)} |",
         f"| Average answer length (judged queries) | {length_str} |",
+        f"| Win rate on >25% longer improved answers | {longer_win_str} |",
+        f"| Win rate on length-matched answers (0.8x–1.25x) | {matched_win_str} |",
         f"| Routing mismatches | {len(mismatches)}/{total} |",
         "",
         "## Deterministic Lint Flags",

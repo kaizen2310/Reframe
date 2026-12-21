@@ -133,6 +133,14 @@ def test_queries_and_heldout_datasets_are_valid() -> None:
     assert len(heldout) == 12
     assert all(item.fill_in for item in heldout if item.expected_gate == "improve")
 
+    extra_raw = json.loads(
+        DEFAULT_QUERIES_PATH.with_name("queries_extra.json").read_text(encoding="utf-8")
+    )
+    extra = [EvalQueryItem.model_validate(entry) for entry in extra_raw]
+    assert len(extra) == 24
+    assert all(item.fill_in for item in extra if item.expected_gate == "improve")
+    assert sum(1 for item in extra if item.category in {"hindi", "hinglish"}) == 4
+
 
 def test_deterministic_lint_and_statistics_helpers() -> None:
     # Devanagari parity check
@@ -140,15 +148,28 @@ def test_deterministic_lint_and_statistics_helpers() -> None:
     assert check_deterministic_lint("हिंदी में लिखो", "Role: Writer") == (True, False)
     assert check_deterministic_lint("write in hinglish", "भूमिका: लेखक") == (True, False)
 
-    # Output format placeholder lint only inspects Output format section
+    # Output format placeholder lint only inspects Output format section (English & Hindi)
     ok_prompt = "Context: Use [audience].\n\nOutput format: Deliver a finished 4-paragraph email."
     bad_prompt = (
         "Context: Use [audience].\n\n"
         "Output format: Return an email template with clear [placeholders] in brackets.\n\n"
         "Quality bar: Be concise."
     )
+    bad_hindi_prompt = (
+        "भूमिका: लेखक।\n\n"
+        "आउटपुट प्रारूप: सीधे उपयोग करने के लिए तैयार एक पूर्ण कवर लेटर दें "
+        "जिसमें [ब्रैकेट] में आवश्यक विवरण भरने के लिए स्पष्ट स्थान हों।\n\n"
+        "गुणवत्ता मानदंड: पेशेवर भाषा।"
+    )
+    ok_hindi_prompt = (
+        "भूमिका: लेखक।\n\n"
+        "संदर्भ: मुझे [कंपनी का नाम] के लिए आवेदन करना है।\n\n"
+        "आउटपुट प्रारूप: सीधे भेजने के लिए तैयार एक पूर्ण, पॉलिश किया हुआ संदेश दें।"
+    )
     assert check_deterministic_lint("draft an email", ok_prompt) == (False, False)
     assert check_deterministic_lint("draft an email", bad_prompt) == (False, True)
+    assert check_deterministic_lint("कवर लेटर लिखो", bad_hindi_prompt) == (False, True)
+    assert check_deterministic_lint("कवर लेटर लिखो", ok_hindi_prompt) == (False, False)
 
     low, high = wilson_ci_95(15, 22)
     assert 46.0 <= low <= 48.5

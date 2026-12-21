@@ -1,0 +1,168 @@
+[
+  {
+    "id": "e01",
+    "category": "writing",
+    "expected_gate": "improve",
+    "query": "write a cold email to a potential freelance client",
+    "fill_in": "Offering UI/UX audit and redesign for B2B SaaS landing pages. Target: VP of Marketing at Series A startups. Short, friendly, under 120 words, with one soft CTA."
+  },
+  {
+    "id": "e02",
+    "category": "writing",
+    "expected_gate": "improve",
+    "query": "draft a release note for our app update",
+    "fill_in": "Version 2.4 of a task management app. Highlights: offline mode, faster search, and a bug fix for duplicate notifications. Audience: non-technical end users. Upbeat and concise."
+  },
+  {
+    "id": "e03",
+    "category": "writing",
+    "expected_gate": "improve",
+    "query": "help me write a polite message declining a job offer",
+    "fill_in": "Role: backend engineer at a mid-size fintech company. Reason: accepted another offer closer to family. Keep the door open for future contact."
+  },
+  {
+    "id": "e04",
+    "category": "writing",
+    "expected_gate": "improve",
+    "query": "write a short README intro for my CLI tool",
+    "fill_in": "Tool name: snapenv. Language: Python. Purpose: diffs two .env files and flags missing or mismatched keys without printing secret values. Tone: crisp developer docs."
+  },
+  {
+    "id": "e05",
+    "category": "coding",
+    "expected_gate": "improve",
+    "query": "write a python function to flatten a nested list",
+    "fill_in": "Python 3.12, handle arbitrarily nested lists (leave strings/tuples intact), preserve element order, iterative preferred to avoid RecursionError."
+  },
+  {
+    "id": "e06",
+    "category": "coding",
+    "expected_gate": "improve",
+    "query": "write a sql query to calculate monthly active users",
+    "fill_in": "PostgreSQL 16. Table `events(user_id, event_name, created_at)`. Return `month` (YYYY-MM) and distinct `mau` count for the last 12 months, ordered chronologically."
+  },
+  {
+    "id": "e07",
+    "category": "coding",
+    "expected_gate": "improve",
+    "query": "write a python function to group anagrams",
+    "fill_in": "Python 3.12, case-insensitive, ignore leading/trailing whitespace, return list of lists preserving input order within each group."
+  },
+  {
+    "id": "e08",
+    "category": "coding",
+    "expected_gate": "improve",
+    "query": "add rate limiting to my node express api",
+    "fill_in": "Node 20, Express 4, single-instance API, limit public POST routes to 30 requests per minute per IP returning HTTP 429 with Retry-After."
+  },
+  {
+    "id": "e09",
+    "category": "coding",
+    "expected_gate": "improve",
+    "query": "write a regex to extract urls from markdown text",
+    "fill_in": "Python 3.12 `re` module, match both inline `[label](url)` links and bare `https://` URLs while avoiding trailing punctuation like periods or closing parens."
+  },
+  {
+    "id": "e10",
+    "category": "research",
+    "expected_gate": "improve",
+    "query": "compare tailwind css vs plain css for a small side project",
+    "fill_in": "Solo developer building a static 5-page documentation/marketing site with Vite, prioritizing maintainability and low build complexity."
+  },
+  {
+    "id": "e11",
+    "category": "research",
+    "expected_gate": "improve",
+    "query": "what are the tradeoffs between rest and graphql for mobile apps",
+    "fill_in": "Consumer iOS/Android app on variable cellular networks with a small 3-person backend team maintaining PostgreSQL-backed APIs."
+  },
+  {
+    "id": "e12",
+    "category": "research",
+    "expected_gate": "improve",
+    "query": "is standing desk actually better for back pain",
+    "fill_in": "Evidence from peer-reviewed ergonomic studies and systematic reviews in office workers, comparing sitting vs standing vs alternating sit-stand schedules."
+  },
+  {
+    "id": "e13",
+    "category": "learning",
+    "expected_gate": "improve",
+    "query": "explain async await in python to me",
+    "fill_in": "Learner knows synchronous Python and basic requests/file I/O, never used asyncio or event loops."
+  },
+  {
+    "id": "e14",
+    "category": "learning",
+    "expected_gate": "improve",
+    "query": "how does public key encryption work",
+    "fill_in": "Non-technical curious adult who wants a clear real-world analogy and how HTTPS uses it, no modular arithmetic proofs."
+  },
+  {
+    "id": "e15",
+    "category": "learning",
+    "expected_gate": "improve",
+    "query": "explain big o notation with examples",
+    "fill_in": "First-year CS student comfortable with Python loops and dicts, wants intuition for O(1), O(n), O(n log n), and O(n^2)."
+  },
+  {
+    "id": "e16",
+    "category": "planning",
+    "expected_gate": "improve",
+    "query": "plan a weekend trip to Jaipur from Delhi",
+    "fill_in": "Two friends, Friday night to Sunday evening by train/car, mid-range budget around 8,000 INR per person excluding transport, interested in forts and local food."
+  },
+  {
+    "id": "e17",
+    "category": "analysis",
+    "expected_gate": "improve",
+    "query": "help me decide whether to buy a laptop or build a desktop",
+    "fill_in": "CS student doing coding, Docker, light local LLM experiments, and commuting to campus 4 days a week. Budget around 85,000 INR."
+  },
+  {
+    "id": "e18",
+    "category": "data",
+    "expected_gate": "improve",
+    "query": "how do i design an ab test for a checkout button color",
+    "fill_in": "E-commerce site with 20,000 weekly checkout sessions, baseline conversion rate 4.2%, want to detect a 0.5 percentage point lift with 80% power."
+  },
+  {
+    "id": "e19",
+    "category": "hinglish",
+    "expected_gate": "improve",
+    "query": "mujhe docker containers aur virtual machine mein difference samjhao",
+    "fill_in": "Beginner developer hoon, sirf basic Linux commands aur Python aata hai, simple real-life example ke saath samjhao."
+  },
+  {
+    "id": "e20",
+    "category": "hinglish",
+    "expected_gate": "improve",
+    "query": "apne resume ko fresher software engineer role ke liye kaise improve karun",
+    "fill_in": "Final year B.Tech CS student, 2 personal Python/FastAPI projects aur ek 2-month internship hai, product-based startups target kar raha hoon."
+  },
+  {
+    "id": "e21",
+    "category": "hindi",
+    "expected_gate": "improve",
+    "query": "अपने मैनेजर को दो दिन की छुट्टी के लिए एक विनम्र ईमेल लिखो",
+    "fill_in": "कारण: पारिवारिक कार्यक्रम, तारीख: अगले सोमवार और मंगलवार, जरूरी काम टीम के साथी को सौंप दिया है, भाषा: औपचारिक और संक्षिप्त हिंदी।"
+  },
+  {
+    "id": "e22",
+    "category": "hindi",
+    "expected_gate": "improve",
+    "query": "मासिक बचत शुरू करने के लिए शुरुआती लोगों को आसान सलाह दो",
+    "fill_in": "पहली नौकरी है, मासिक आय लगभग 35,000 रुपये, किराया और सामान्य खर्च के बाद व्यावहारिक बजट और इमरजेंसी फंड बनाना है।"
+  },
+  {
+    "id": "e23",
+    "category": "simple_factual",
+    "expected_gate": "passthrough",
+    "query": "What is the time complexity of binary search on a sorted array?"
+  },
+  {
+    "id": "e24",
+    "category": "already_good",
+    "expected_gate": "passthrough",
+    "query": "List exactly 5 differences between SQLite and PostgreSQL in a Markdown table with columns Feature, SQLite, and PostgreSQL. Keep each cell under 12 words."
+  }
+]

@@ -106,13 +106,15 @@ def test_prompt_formatting_wraps_tags_and_omits_empty_answers() -> None:
 
 
 def test_prompts_contain_expected_guardrails_and_modes() -> None:
-    assert PROMPT_VERSION == "v7"
+    assert PROMPT_VERSION == "v8"
     assert "Do NOT answer" in ANALYZE_PROMPT
     assert "Do NOT answer" in BUILD_PROMPT
     assert "Example A" in BUILD_PROMPT
     assert "Example C" in BUILD_PROMPT
     assert "Example E" in BUILD_PROMPT
     assert "Devanagari Hindi" in BUILD_PROMPT
+    assert "[ब्रैकेट]" in BUILD_PROMPT
+    assert "default tone words" in BUILD_PROMPT
     assert "Mode instruction (concise)" in build_system_prompt("concise")
     assert "Mode instruction (research)" in build_system_prompt("research")
 

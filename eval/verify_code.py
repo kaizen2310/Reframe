@@ -601,7 +601,7 @@ def main() -> None:
         "--ids",
         type=str,
         default=None,
-        help="Optional comma-separated coding query IDs (supported: q09,q12,h03).",
+        help="Optional comma-separated coding query IDs (supported: q09,q11,q12,h03).",
     )
     parser.add_argument(
         "--json",
