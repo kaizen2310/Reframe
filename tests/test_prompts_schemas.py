@@ -113,10 +113,52 @@ def test_prompts_contain_expected_guardrails_and_modes() -> None:
     assert "Example C" in BUILD_PROMPT
     assert "Example E" in BUILD_PROMPT
     assert "Devanagari Hindi" in BUILD_PROMPT
-    assert "[ब्रैकेट]" in BUILD_PROMPT
+    assert "bracketed blanks" in BUILD_PROMPT
     assert "default tone words" in BUILD_PROMPT
     assert "Mode instruction (concise)" in build_system_prompt("concise")
     assert "Mode instruction (research)" in build_system_prompt("research")
+
+
+def test_prompts_do_not_leak_eval_queries() -> None:
+    """Fail if any eval query shares a 4-word sequence with the prompt templates."""
+    import re
+    import unicodedata
+    from pathlib import Path
+
+    # Explicitly allowlisted generic phrasing that is not tied to any specific eval query.
+    allowed_4grams: set[str] = set()
+
+    def _tokenize(text: str) -> list[str]:
+        # Keep Unicode letters, digits, and combining marks (so Devanagari words stay intact).
+        cleaned: list[str] = []
+        buf: list[str] = []
+        for ch in text.lower():
+            cat = unicodedata.category(ch)
+            if cat[0] in {"L", "N", "M"}:
+                buf.append(ch)
+            elif buf:
+                cleaned.append("".join(buf))
+                buf = []
+        if buf:
+            cleaned.append("".join(buf))
+        return cleaned
+
+    def _ngrams(tokens: list[str], n: int = 4) -> set[str]:
+        return {" ".join(tokens[i : i + n]) for i in range(len(tokens) - n + 1)}
+
+    root = Path(__file__).resolve().parent.parent
+    prompt_4grams = _ngrams(_tokenize(ANALYZE_PROMPT)) | _ngrams(_tokenize(BUILD_PROMPT))
+
+    overlaps: list[str] = []
+    for rel_path in ("eval/queries.json", "eval/queries_heldout.json", "eval/queries_extra.json"):
+        items = json.loads((root / rel_path).read_text(encoding="utf-8"))
+        for item in items:
+            q_grams = _ngrams(_tokenize(re.sub(r"[\"'`]", "", item["query"])))
+            hits = sorted((q_grams & prompt_4grams) - allowed_4grams)
+            for hit in hits:
+                overlaps.append(f"{rel_path}:{item['id']} -> {hit!r}")
+
+    assert not overlaps, "Eval query 4-word overlap found in prompts:\n" + "\n".join(overlaps)
 
 
 def test_tag_breakout_characters_are_escaped() -> None:

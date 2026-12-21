@@ -306,6 +306,8 @@ class EvalRecord:
     judge_2_reason: str = ""
     judge_flipped: bool | None = None
     assumptions: list[str] = field(default_factory=list)
+    generator_provider: str = ""
+    generator_model: str = ""
 
     def to_dict(self) -> dict[str, object]:
         return {
@@ -317,6 +319,8 @@ class EvalRecord:
             "final_status": self.final_status,
             "improved_prompt": self.improved_prompt,
             "assumptions": self.assumptions,
+            "generator_provider": self.generator_provider,
+            "generator_model": self.generator_model,
             "winner": self.winner,
             "judge_reason": self.judge_reason,
             "intent_preserved": self.intent_preserved,
@@ -376,6 +380,8 @@ class EvalRecord:
             assumptions=[str(a) for a in data.get("assumptions", [])]
             if isinstance(data.get("assumptions"), list)
             else [],
+            generator_provider=str(data.get("generator_provider", "")),
+            generator_model=str(data.get("generator_model", "")),
         )
 
 
@@ -553,6 +559,8 @@ class _PreparedEval:
     output_placeholder_flag: bool
     first_cand_is_a: bool
     assumptions: list[str] = field(default_factory=list)
+    generator_provider: str = ""
+    generator_model: str = ""
 
 
 def _error_eval_record(
@@ -588,17 +596,21 @@ def _prepare_candidate(
     rng: random.Random,
 ) -> EvalRecord | _PreparedEval:
     if arm == "naive":
-        naive_res, _ = router.complete_json(
+        naive_res, naive_meta = router.complete_json(
             stage="eval_naive",
             system=NAIVE_SYSTEM_PROMPT,
             user=f"Improve this prompt:\n<query>\n{escape_tag_text(item.query)}\n</query>",
             schema_cls=BuildResult,
             prompt_version="naive-v1",
             use_cache=use_cache,
+            provider_name=settings.primary_provider,
+            allow_fallback=False,
         )
         initial_status = "ok"
         improved = naive_res.improved_prompt
         assumptions = list(naive_res.assumptions)
+        gen_provider = naive_meta.provider
+        gen_model = naive_meta.model
     else:
         merge_stages = arm == "merged" or settings.merge_stages
         response = improve_query(
@@ -607,6 +619,8 @@ def _prepare_candidate(
             merge_stages=merge_stages,
             force_improve=force_improve,
             use_cache=use_cache,
+            provider_name=settings.primary_provider,
+            allow_fallback=False,
         )
         initial_status = response.status
 
@@ -619,6 +633,8 @@ def _prepare_candidate(
                     merge_stages=merge_stages,
                     force_improve=force_improve,
                     use_cache=use_cache,
+                    provider_name=settings.primary_provider,
+                    allow_fallback=False,
                 )
             else:
                 return EvalRecord(
@@ -656,6 +672,8 @@ def _prepare_candidate(
         assert isinstance(response, ImproveOkResponse)
         improved = response.improved_prompt
         assumptions = list(response.assumptions)
+        gen_provider = response.meta.provider
+        gen_model = response.meta.model
 
     script_mismatch, output_placeholder_flag = check_deterministic_lint(item.query, improved)
 
@@ -689,7 +707,7 @@ def _prepare_candidate(
         prompt_version=answer_cache_version,
         use_cache=use_cache,
         provider_name=settings.answer_provider,
-        allow_fallback=True,
+        allow_fallback=False,
     )
     imp_answer, _ = router.complete_text_cached(
         stage="eval_answer",
@@ -698,7 +716,7 @@ def _prepare_candidate(
         prompt_version=answer_cache_version,
         use_cache=use_cache,
         provider_name=settings.answer_provider,
-        allow_fallback=True,
+        allow_fallback=False,
     )
 
     return _PreparedEval(
@@ -713,6 +731,8 @@ def _prepare_candidate(
         output_placeholder_flag=output_placeholder_flag,
         first_cand_is_a=rng.random() < 0.5,
         assumptions=assumptions,
+        generator_provider=gen_provider,
+        generator_model=gen_model,
     )
 
 
@@ -787,6 +807,8 @@ def _judge_candidate(
         judge_2_reason=r2,
         judge_flipped=flipped,
         assumptions=prepared.assumptions,
+        generator_provider=prepared.generator_provider,
+        generator_model=prepared.generator_model,
     )
 
 
@@ -1516,6 +1538,35 @@ def main() -> None:
         action="store_true",
         help="Discard existing state file if starting a fresh fingerprinted run.",
     )
+    parser.add_argument(
+        "--generator-provider",
+        type=str,
+        default="gemini",
+        help="Strict generator provider (no fallback). Default: gemini.",
+    )
+    parser.add_argument(
+        "--generator-model",
+        type=str,
+        default="gemini-3.5-flash-lite",
+        help="Exact model ID for generator provider. Default: gemini-3.5-flash-lite.",
+    )
+    parser.add_argument(
+        "--answer-provider",
+        type=str,
+        default="gemini",
+        help="Strict answerer provider (no fallback). Default: gemini.",
+    )
+    parser.add_argument(
+        "--answer-model",
+        type=str,
+        default="gemini-3.5-flash-lite",
+        help="Exact model ID for answerer provider. Default: gemini-3.5-flash-lite.",
+    )
+    parser.add_argument(
+        "--sleep-on-exhaustion",
+        action="store_true",
+        help="Sleep and retry when quota is exhausted instead of stopping immediately.",
+    )
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
 
@@ -1533,6 +1584,29 @@ def main() -> None:
         print(f"Wrote comparison report to {args.results}")
         return
 
+    base_cfg = load_settings()
+    providers = dict(base_cfg.providers)
+    gen_name = args.generator_provider.strip().lower()
+    ans_name = args.answer_provider.strip().lower()
+    if gen_name not in providers or not providers[gen_name].is_configured:
+        raise SystemExit(
+            f"Generator provider {gen_name!r} is not configured in .env; stopping (no fallback)."
+        )
+    if ans_name not in providers or not providers[ans_name].is_configured:
+        raise SystemExit(
+            f"Answer provider {ans_name!r} is not configured in .env; stopping (no fallback)."
+        )
+    providers[gen_name] = providers[gen_name].model_copy(update={"model": args.generator_model})
+    providers[ans_name] = providers[ans_name].model_copy(update={"model": args.answer_model})
+    eval_cfg = base_cfg.model_copy(
+        update={
+            "primary_provider": gen_name,
+            "answer_provider": ans_name,
+            "fallback_providers": [],
+            "providers": providers,
+        }
+    )
+
     ids = [part.strip() for part in args.ids.split(",") if part.strip()] if args.ids else None
     length_cap = args.length_cap if args.length_cap > 0 else None
     run_evaluation(
@@ -1546,7 +1620,9 @@ def main() -> None:
         length_cap=length_cap,
         use_cache=not args.no_cache,
         reset=args.reset,
+        sleep_on_exhaustion=args.sleep_on_exhaustion,
         seed=args.seed,
+        settings=eval_cfg,
     )
     print(f"Wrote evaluation report to {args.results}")
 

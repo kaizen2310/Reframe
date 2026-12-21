@@ -34,6 +34,8 @@ def analyze(
     router: LLMRouter,
     *,
     use_cache: bool = True,
+    provider_name: str | None = None,
+    allow_fallback: bool = True,
 ) -> tuple[AnalysisResult, LLMCallMeta]:
     """Run Stage 1 intent analysis on the raw query."""
     return router.complete_json(
@@ -43,6 +45,8 @@ def analyze(
         schema_cls=AnalysisResult,
         prompt_version=PROMPT_VERSION,
         use_cache=use_cache,
+        provider_name=provider_name,
+        allow_fallback=allow_fallback,
     )
 
 
@@ -54,6 +58,8 @@ def build(
     answers: str | None = None,
     mode: ImproveMode = "default",
     use_cache: bool = True,
+    provider_name: str | None = None,
+    allow_fallback: bool = True,
 ) -> tuple[BuildResult, LLMCallMeta]:
     """Run Stage 2 prompt generation from the query, Stage 1 analysis, and optional answers."""
     return router.complete_json(
@@ -63,6 +69,8 @@ def build(
         schema_cls=BuildResult,
         prompt_version=PROMPT_VERSION,
         use_cache=use_cache,
+        provider_name=provider_name,
+        allow_fallback=allow_fallback,
     )
 
 
@@ -107,6 +115,8 @@ def improve_query(
     merge_stages: bool = False,
     force_improve: bool = False,
     use_cache: bool = True,
+    provider_name: str | None = None,
+    allow_fallback: bool = True,
 ) -> ImproveResponse:
     """Run Stage 1 -> Gate -> Stage 2 (or merged single-call mode) and return API response."""
     if merge_stages:
@@ -117,6 +127,8 @@ def improve_query(
             schema_cls=MergedResult,
             prompt_version=PROMPT_VERSION,
             use_cache=use_cache,
+            provider_name=provider_name,
+            allow_fallback=allow_fallback,
         )
         gated = None if force_improve else _apply_gate(query, merged.analysis, answers)
         if gated is not None:
@@ -136,6 +148,8 @@ def improve_query(
             answers=answers,
             mode=mode,
             use_cache=use_cache,
+            provider_name=provider_name,
+            allow_fallback=allow_fallback,
         )
         return _to_ok_response(
             merged.analysis,
@@ -144,7 +158,13 @@ def improve_query(
             build_meta,
         )
 
-    analysis, _ = analyze(query, router, use_cache=use_cache)
+    analysis, _ = analyze(
+        query,
+        router,
+        use_cache=use_cache,
+        provider_name=provider_name,
+        allow_fallback=allow_fallback,
+    )
     gated = None if force_improve else _apply_gate(query, analysis, answers)
     if gated is not None:
         return gated
@@ -156,5 +176,7 @@ def improve_query(
         answers=answers,
         mode=mode,
         use_cache=use_cache,
+        provider_name=provider_name,
+        allow_fallback=allow_fallback,
     )
     return _to_ok_response(analysis, built.improved_prompt, built.assumptions, meta)
