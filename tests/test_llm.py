@@ -367,7 +367,54 @@ def test_parse_retry_after_from_message() -> None:
     assert _parse_retry_after_from_message(msg) == pytest.approx(28.45)
     groq_msg = "Rate limit reached ... requests per day (RPD): Limit 100, Used 100. Please try again in 14m24s."
     assert _parse_retry_after_from_message(groq_msg) == pytest.approx(864.0)
+    gemini_delay = 'Error: {"retryInfo": {"retryDelay": "28s"}}'
+    assert _parse_retry_after_from_message(gemini_delay) == pytest.approx(28.0)
     assert _parse_retry_after_from_message("no timing here") is None
+
+
+def test_all_providers_exhausted_logs_per_provider_errors_and_preserves_retry_after(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    from app.llm.base import ProviderConnectionError
+
+    store = SQLiteStore(tmp_path / "exhausted_log.db")
+    clock = FakeClock()
+    gemini = FakeProvider(
+        "gemini",
+        "fake-gemini",
+        [RateLimitError("429 rpm limit", retry_after_s=45.0)],
+    )
+    groq = FakeProvider(
+        "groq",
+        "fake-groq",
+        [ProviderConnectionError("connection refused"), ProviderConnectionError("connection refused")],
+    )
+    router = LLMRouter(
+        _make_settings(tmp_path, max_retries=1),
+        {"gemini": gemini, "groq": groq},
+        store,
+        clock=clock.monotonic,
+        sleeper=clock.sleep,
+        jitter_fn=lambda _: 0.0,
+    )
+
+    with (
+        caplog.at_level("WARNING", logger="reframe.router"),
+        pytest.raises(AllProvidersExhaustedError) as exc_info,
+    ):
+        router.complete("sys", "user")
+
+    assert exc_info.value.retry_after_seconds == 45
+    assert "gemini: 429 rpm limit" in caplog.text
+    assert "groq: connection refused" in caplog.text
+
+    # Subsequent call while both are in cooldown should not re-hit either provider.
+    gemini_calls = len(gemini.calls)
+    groq_calls = len(groq.calls)
+    with pytest.raises(AllProvidersExhaustedError):
+        router.complete("sys", "user")
+    assert len(gemini.calls) == gemini_calls
+    assert len(groq.calls) == groq_calls
 
 
 def test_daily_quota_rate_limit_preserves_retry_after_seconds(tmp_path: Path) -> None:

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import random
 import threading
 import time
@@ -31,6 +32,8 @@ from app.llm.cache import SQLiteStore
 from app.schemas import ProviderQuota
 
 T = TypeVar("T", bound=BaseModel)
+
+logger = logging.getLogger("reframe.router")
 
 _REPAIR_PROMPT = (
     "Your previous output could not be parsed as valid JSON matching the required schema. "
@@ -286,6 +289,7 @@ class LLMRouter:
                 raise
             except (QuotaExhaustedError, ProviderAuthError, RetryableLLMError, LLMError) as exc:
                 errors.append(f"{cfg.name}: {exc}")
+                logger.warning("Provider %s failed, trying next fallback: %s", cfg.name, exc)
                 if isinstance(exc, QuotaExhaustedError):
                     wait_estimates.append(
                         exc.retry_after_seconds
@@ -296,15 +300,28 @@ class LLMRouter:
                     self._cooldown_until[cfg.name] = self._clock() + 300.0
                     wait_estimates.append(300)
                 else:
-                    wait_estimates.append(max(10, int(cfg.min_interval_s or 10)))
+                    if isinstance(exc, RateLimitError) and exc.retry_after_s is not None:
+                        wait_s = max(1, int(exc.retry_after_s))
+                    elif isinstance(exc, ProviderConnectionError):
+                        wait_s = 60
+                    else:
+                        wait_s = max(10, int(cfg.min_interval_s or 10))
+                    self._cooldown_until[cfg.name] = self._clock() + wait_s
+                    wait_estimates.append(wait_s)
 
         if not errors:
+            logger.error("No LLM providers are configured. Check your .env file.")
             raise AllProvidersExhaustedError(
                 "No LLM providers are configured. Check your .env file.",
                 retry_after_seconds=60,
             )
 
         retry_after = min(wait_estimates) if wait_estimates else 60
+        logger.warning(
+            "All LLM providers exhausted (retry_after=%ds): %s",
+            retry_after,
+            " | ".join(errors),
+        )
         raise AllProvidersExhaustedError(
             "All configured LLM providers are temporarily unavailable or out of quota. "
             f"Please retry in about {retry_after} seconds.",

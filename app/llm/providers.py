@@ -51,12 +51,18 @@ def _parse_retry_after_from_message(message: str) -> float | None:
         message,
         re.IGNORECASE,
     )
-    if not match or not any(match.groups()):
-        return None
-    hours = float(match.group(1) or 0.0)
-    minutes = float(match.group(2) or 0.0)
-    seconds = float(match.group(3) or 0.0)
-    return max(0.0, hours * 3600.0 + minutes * 60.0 + seconds)
+    if match and any(match.groups()):
+        hours = float(match.group(1) or 0.0)
+        minutes = float(match.group(2) or 0.0)
+        seconds = float(match.group(3) or 0.0)
+        return max(0.0, hours * 3600.0 + minutes * 60.0 + seconds)
+
+    # Gemini OpenAI-compatible 429 payloads may embed {"retryDelay": "28s"}.
+    delay_match = re.search(r'"?retryDelay"?\s*:\s*"?(\d+(?:\.\d+)?)s"?', message, re.IGNORECASE)
+    if delay_match:
+        return max(0.0, float(delay_match.group(1)))
+
+    return None
 
 
 def _looks_like_daily_quota(message: str, retry_after_s: float | None) -> bool:
@@ -131,10 +137,17 @@ class OpenAICompatibleProvider(LLMProvider):
         except openai.APIStatusError as exc:
             status = exc.status_code
             if status == 429:
+                msg = str(exc)
                 retry_after = _parse_retry_after(getattr(exc.response, "headers", None))
+                if retry_after is None:
+                    retry_after = _parse_retry_after_from_message(msg)
+                daily = _looks_like_daily_quota(msg, retry_after) and (
+                    retry_after is None or retry_after > 120
+                )
                 raise RateLimitError(
-                    f"{self.name} rate limited (429)",
+                    f"{self.name} rate limited (429): {msg}",
                     retry_after_s=retry_after,
+                    is_daily_quota=daily,
                 ) from exc
             if status == 402:
                 raise QuotaExhaustedError(f"{self.name} quota/billing limit reached (402)") from exc

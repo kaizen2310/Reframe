@@ -26,7 +26,9 @@ from app.schemas import HealthResponse, ImproveRequest, QuotaResponse
 logger = logging.getLogger("reframe")
 
 MAX_QUERY_CHARS = 4000
-STATIC_INDEX_PATH = Path(__file__).resolve().parent / "static" / "index.html"
+STATIC_DIR = Path(__file__).resolve().parent / "static"
+STATIC_INDEX_PATH = STATIC_DIR / "index.html"
+STATIC_CONFIG_PATH = STATIC_DIR / "config.js"
 
 
 class PerIPRateLimiter:
@@ -110,6 +112,12 @@ def create_app(
                 content={"detail": "Frontend index.html has not been created yet."},
             )
         return FileResponse(STATIC_INDEX_PATH)
+
+    @app.get("/config.js", include_in_schema=False, response_model=None)
+    def serve_config_js() -> FileResponse | JSONResponse:
+        if not STATIC_CONFIG_PATH.is_file():
+            return JSONResponse(status_code=404, content={"detail": "config.js not found."})
+        return FileResponse(STATIC_CONFIG_PATH, media_type="application/javascript")
 
     @app.get("/health", response_model=HealthResponse)
     def health() -> HealthResponse:

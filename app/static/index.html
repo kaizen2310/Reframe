@@ -2,596 +2,218 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const saved = localStorage.getItem("color-scheme");
+      if (saved === "light" || saved === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch {}
+  </script>
+  <meta name="theme-color" content="#fafaf9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+  <meta name="description" content="Turn a rough query into a clear, structured prompt without answering it.">
   <title>Reframe</title>
-  <style>
-    :root {
-      color-scheme: light dark;
-
-      --bg-light: #f6f7f9;
-      --surface-light: #ffffff;
-      --surface-subtle-light: #eef1f5;
-      --text-light: #16181d;
-      --muted-light: #4b5563;
-      --border-light: #9ca3af;
-      --border-subtle-light: #d1d5db;
-      --accent-light: #1d4ed8;
-      --accent-hover-light: #1e40af;
-      --accent-text-light: #ffffff;
-      --error-text-light: #b91c1c;
-      --error-bg-light: #fef2f2;
-      --error-border-light: #dc2626;
-      --info-text-light: #1e3a8a;
-      --info-bg-light: #eff6ff;
-      --info-border-light: #3b82f6;
-      --tag-bg-light: #e5e7eb;
-
-      --bg-dark: #101216;
-      --surface-dark: #181b22;
-      --surface-subtle-dark: #222631;
-      --text-dark: #f3f4f6;
-      --muted-dark: #b4bcc8;
-      --border-dark: #6b7280;
-      --border-subtle-dark: #343b4a;
-      --accent-dark: #60a5fa;
-      --accent-hover-dark: #93c5fd;
-      --accent-text-dark: #0b1120;
-      --error-text-dark: #fca5a5;
-      --error-bg-dark: #2d1619;
-      --error-border-dark: #f87171;
-      --info-text-dark: #bfdbfe;
-      --info-bg-dark: #172554;
-      --info-border-dark: #60a5fa;
-      --tag-bg-dark: #2a303d;
-
-      --bg: var(--bg-light);
-      --surface: var(--surface-light);
-      --surface-subtle: var(--surface-subtle-light);
-      --text: var(--text-light);
-      --muted: var(--muted-light);
-      --border: var(--border-light);
-      --border-subtle: var(--border-subtle-light);
-      --accent: var(--accent-light);
-      --accent-hover: var(--accent-hover-light);
-      --accent-text: var(--accent-text-light);
-      --error-text: var(--error-text-light);
-      --error-bg: var(--error-bg-light);
-      --error-border: var(--error-border-light);
-      --info-text: var(--info-text-light);
-      --info-bg: var(--info-bg-light);
-      --info-border: var(--info-border-light);
-      --tag-bg: var(--tag-bg-light);
-
-      --radius: 10px;
-      --space-sm: 0.5rem;
-      --space-md: 1rem;
-      --space-lg: 1.5rem;
-
-      accent-color: var(--accent);
-    }
-
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: var(--bg-dark);
-        --surface: var(--surface-dark);
-        --surface-subtle: var(--surface-subtle-dark);
-        --text: var(--text-dark);
-        --muted: var(--muted-dark);
-        --border: var(--border-dark);
-        --border-subtle: var(--border-subtle-dark);
-        --accent: var(--accent-dark);
-        --accent-hover: var(--accent-hover-dark);
-        --accent-text: var(--accent-text-dark);
-        --error-text: var(--error-text-dark);
-        --error-bg: var(--error-bg-dark);
-        --error-border: var(--error-border-dark);
-        --info-text: var(--info-text-dark);
-        --info-bg: var(--info-bg-dark);
-        --info-border: var(--info-border-dark);
-        --tag-bg: var(--tag-bg-dark);
-      }
-    }
-
-    @supports (color: light-dark(white, black)) {
-      :root {
-        --bg: light-dark(var(--bg-light), var(--bg-dark));
-        --surface: light-dark(var(--surface-light), var(--surface-dark));
-        --surface-subtle: light-dark(var(--surface-subtle-light), var(--surface-subtle-dark));
-        --text: light-dark(var(--text-light), var(--text-dark));
-        --muted: light-dark(var(--muted-light), var(--muted-dark));
-        --border: light-dark(var(--border-light), var(--border-dark));
-        --border-subtle: light-dark(var(--border-subtle-light), var(--border-subtle-dark));
-        --accent: light-dark(var(--accent-light), var(--accent-dark));
-        --accent-hover: light-dark(var(--accent-hover-light), var(--accent-hover-dark));
-        --accent-text: light-dark(var(--accent-text-light), var(--accent-text-dark));
-        --error-text: light-dark(var(--error-text-light), var(--error-text-dark));
-        --error-bg: light-dark(var(--error-bg-light), var(--error-bg-dark));
-        --error-border: light-dark(var(--error-border-light), var(--error-border-dark));
-        --info-text: light-dark(var(--info-text-light), var(--info-text-dark));
-        --info-bg: light-dark(var(--info-bg-light), var(--info-bg-dark));
-        --info-border: light-dark(var(--info-border-light), var(--info-border-dark));
-        --tag-bg: light-dark(var(--tag-bg-light), var(--tag-bg-dark));
-      }
-    }
-
-    html {
-      box-sizing: border-box;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      line-height: 1.5;
-      background-color: var(--bg);
-      color: var(--text);
-    }
-
-    body {
-      margin: 0;
-      min-block-size: 100dvh;
-      padding-block: 1.25rem 2.5rem;
-      padding-inline: 1rem;
-    }
-
-    main {
-      max-inline-size: 48rem;
-      margin-inline: auto;
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-lg);
-    }
-
-    header h1 {
-      margin: 0 0 0.25rem;
-      font-size: clamp(1.5rem, 1.2rem + 1.5vw, 2rem);
-      line-height: 1.2;
-    }
-
-    header p {
-      margin: 0;
-      color: var(--muted);
-    }
-
-    .card {
-      background-color: var(--surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius);
-      padding: var(--space-lg);
-    }
-
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 0.35rem;
-    }
-
-    .field + .field {
-      margin-block-start: var(--space-md);
-    }
-
-    label {
-      font-weight: 600;
-    }
-
-    .hint {
-      font-size: 0.9rem;
-      color: var(--muted);
-    }
-
-    textarea,
-    input[type="text"],
-    select {
-      font: inherit;
-      font-size: max(1rem, 1em);
-      color: var(--text);
-      background-color: var(--surface);
-      border: 1.5px solid var(--border);
-      border-radius: 8px;
-      padding: 0.7rem 0.8rem;
-      inline-size: 100%;
-      box-sizing: border-box;
-    }
-
-    textarea {
-      min-block-size: 7.5rem;
-      resize: vertical;
-    }
-
-    input[type="text"],
-    select {
-      min-block-size: 48px;
-    }
-
-    :where(textarea, input, select, button):focus-visible {
-      outline: 3px solid var(--accent);
-      outline-offset: 2px;
-    }
-
-    :is(textarea, input):user-invalid {
-      border-color: var(--error-border);
-    }
-
-    .controls-row {
-      margin-block-start: var(--space-md);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: flex-end;
-      gap: var(--space-md);
-    }
-
-    .mode-group {
-      flex: 1 1 12rem;
-      min-inline-size: 0;
-    }
-
-    .button-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--space-sm);
-    }
-
-    button {
-      font: inherit;
-      font-weight: 600;
-      min-block-size: 48px;
-      min-inline-size: 48px;
-      padding-inline: 1.15rem;
-      padding-block: 0.65rem;
-      border-radius: 8px;
-      border: 1.5px solid var(--border);
-      background-color: var(--surface-subtle);
-      color: var(--text);
-      cursor: pointer;
-    }
-
-    button.primary {
-      background-color: var(--accent);
-      color: var(--accent-text);
-      border-color: var(--accent);
-    }
-
-    button.primary:hover:not(:disabled) {
-      background-color: var(--accent-hover);
-      border-color: var(--accent-hover);
-    }
-
-    button:hover:not(:disabled):not(.primary) {
-      border-color: var(--text);
-    }
-
-    button:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
-    .meta-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: var(--space-sm);
-      font-size: 0.875rem;
-      color: var(--muted);
-    }
-
-    .banner {
-      border-radius: 8px;
-      padding: 0.85rem 1rem;
-      border: 1.5px solid var(--border);
-      display: flex;
-      gap: 0.6rem;
-      align-items: flex-start;
-    }
-
-    .banner.error {
-      background-color: var(--error-bg);
-      border-color: var(--error-border);
-      color: var(--error-text);
-    }
-
-    .banner.info {
-      background-color: var(--info-bg);
-      border-color: var(--info-border);
-      color: var(--info-text);
-    }
-
-    .loading-box {
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-    }
-
-    .loading-box progress {
-      inline-size: 100%;
-      block-size: 0.6rem;
-    }
-
-    .result-header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: var(--space-sm);
-      margin-block-end: var(--space-md);
-    }
-
-    .result-header h2 {
-      margin: 0;
-      font-size: 1.2rem;
-    }
-
-    .tag-list {
-      list-style: none;
-      padding: 0;
-      margin: 0 0 var(--space-md);
-      display: flex;
-      flex-wrap: wrap;
-      flex-wrap: balance;
-      gap: 0.5rem;
-    }
-
-    .tag {
-      display: inline-block;
-      padding: 0.25rem 0.65rem;
-      border-radius: 999px;
-      background-color: var(--tag-bg);
-      border: 1px solid var(--border-subtle);
-      font-size: 0.85rem;
-      font-weight: 500;
-    }
-
-    .prompt-output {
-      margin: 0;
-      padding: 1rem;
-      border-radius: 8px;
-      background-color: var(--surface-subtle);
-      border: 1px solid var(--border-subtle);
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.95rem;
-      line-height: 1.55;
-    }
-
-    .assumptions-block {
-      margin-block-start: var(--space-md);
-    }
-
-    .assumptions-block h3 {
-      margin: 0 0 0.4rem;
-      font-size: 1rem;
-    }
-
-    .assumptions-block ul {
-      margin: 0;
-      padding-inline-start: 1.25rem;
-    }
-
-    .placeholders-block {
-      margin-block-start: var(--space-md);
-      padding: 0.9rem 1rem;
-      border-radius: 8px;
-      background-color: var(--surface-subtle);
-      border: 1px solid var(--border-subtle);
-    }
-
-    .placeholders-header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: var(--space-sm);
-      margin-block-end: 0.4rem;
-    }
-
-    .placeholders-header h3 {
-      margin: 0;
-      font-size: 1rem;
-    }
-
-    .placeholders-grid {
-      margin-block-start: 0.75rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.75rem;
-    }
-
-    .placeholder-clear-btn {
-      min-block-size: 36px;
-      padding-inline: 0.75rem;
-      padding-block: 0.3rem;
-      font-size: 0.85rem;
-    }
-
-    .clarify-form {
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-md);
-    }
-
-    .clarify-form h2 {
-      margin: 0;
-      font-size: 1.15rem;
-    }
-
-    .loading-text {
-      margin: 0;
-    }
-
-    .passthrough-banner {
-      margin-block-end: var(--space-md);
-    }
-
-    .clarify-hint {
-      margin: 0;
-    }
-
-    .meta-line {
-      margin-block: 0.9rem 0;
-    }
-
-    .visually-hidden:where(:not(:focus-within, :active)) {
-      position: absolute !important;
-      clip-path: inset(50%) !important;
-      overflow: hidden !important;
-      width: 1px !important;
-      height: 1px !important;
-      margin: -1px !important;
-      padding: 0 !important;
-      border: 0 !important;
-      white-space: nowrap !important;
-    }
-
-    [hidden] {
-      display: none !important;
-    }
-
-    @media (pointer: coarse) {
-      button,
-      input[type="text"],
-      select {
-        min-block-size: 52px;
-      }
-    }
-
-    @media (forced-colors: active) {
-      .card,
-      .banner,
-      .prompt-output,
-      .tag {
-        border: 1px solid CanvasText;
-      }
-      button.primary {
-        border: 2px solid ButtonText;
-      }
-    }
-  </style>
+  <script src="./config.js"></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#d9dbe0,#101114);--card:light-dark(#e5e7eb,#17181c);--soft:light-dark(#cfd2d8,#1e2025);
+--text:light-dark(#17181c,#ecedf0);--muted:light-dark(#4b4e57,#a0a3ad);--line:light-dark(#c2c5cc,#2a2c33);--field:light-dark(#a6aab3,#424550);
+--solid:light-dark(#17181c,#ecedf0);--on:light-dark(#f2f3f5,#17181c);--focus:light-dark(#2563c9,#7fa8ff);
+--note:light-dark(#6b3f00,#f0bd6a);--note-bg:light-dark(#e6d3ad,#33260f);--h:2.25rem}
+@media(pointer:coarse){:root{--h:2.75rem}}
+:root:has(>head>meta[name=color-scheme][content=dark]){color-scheme:dark}
+:root:has(>head>meta[name=color-scheme][content=light]){color-scheme:light}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:400 1rem/1.5 "IBM Plex Sans",system-ui,sans-serif}
+h1,h2,h3,p{margin:0}
+h1{font-size:1.9375rem;line-height:1.2;font-weight:600;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:1rem;font-weight:600}h3{font-size:.875rem;font-weight:600;margin-bottom:8px}
+nav{border-bottom:1px solid var(--line);padding:env(safe-area-inset-top) 16px 0}
+.bar,.wrap{max-width:44rem;margin:0 auto}
+.bar,.row,.tools,.panel-header,.button-group,.placeholders-header,.example-chips{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.bar,.tools,.panel-header,.placeholders-header{justify-content:space-between}
+.bar{height:56px}.logo{font-weight:600}.logo b{display:none}
+.icon-btn{display:inline-flex;align-items:center;justify-content:center;width:var(--h);height:var(--h);flex-shrink:0;padding:0;color:inherit;text-decoration:none;background:var(--card);border:1px solid var(--field);border-radius:6px;line-height:0}
+.icon-btn:hover{background:var(--soft)}
+.icon-btn svg{width:16px;height:16px;flex-shrink:0}
+.icon-btn .icon-sun{display:block}
+.icon-btn .icon-moon{display:none}
+@media(prefers-color-scheme:dark){.icon-btn .icon-sun{display:none}.icon-btn .icon-moon{display:block}}
+:root:has(>head>meta[name=color-scheme][content=dark]) .icon-btn .icon-sun{display:none}
+:root:has(>head>meta[name=color-scheme][content=dark]) .icon-btn .icon-moon{display:block}
+:root:has(>head>meta[name=color-scheme][content=light]) .icon-btn .icon-sun{display:block}
+:root:has(>head>meta[name=color-scheme][content=light]) .icon-btn .icon-moon{display:none}
+.wrap{max-width:46rem;padding:0 16px 48px}
+.hero{padding:48px 0 24px}.hero p{color:var(--muted);margin-top:8px;max-width:36rem}
+button,input,textarea,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--field);border-radius:6px}
+button{height:var(--h);padding:0 12px;font-size:.875rem;font-weight:500;cursor:pointer;white-space:nowrap}
+button:hover:not(:disabled){background:var(--soft)}button:disabled{opacity:.55;cursor:wait}
+input,textarea{width:100%;padding:8px 12px}
+.primary{background:var(--solid);border-color:var(--solid);color:var(--on)}
+.primary:hover:not(:disabled){background:var(--solid);opacity:.88}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.card,#loading-panel,#clarify-panel,#result-panel,#placeholders-block,#details-panel{background:var(--card);border:1px solid var(--line);border-radius:10px}
+.composer{border-color:var(--field);overflow:hidden}.composer:focus-within{border-color:var(--focus)}
+#query{display:block;border:0;min-height:8rem;padding:16px;line-height:1.6;resize:vertical;outline:0}
+.tools{padding:8px;border-top:1px solid var(--line)}
+.seg{display:flex;max-width:100%;overflow-x:auto;background:var(--soft);border-radius:8px;padding:2px}
+.seg button{border:0;background:transparent;color:var(--muted);height:calc(var(--h) - 4px);padding:0 10px}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--text);box-shadow:0 1px 2px #0002}
+.tools .button-group{margin-left:auto}
+.hint,.meta-note,.meta-line,.char-count,.tag-list,footer{font-size:.8125rem;color:var(--muted)}
+.under{justify-content:space-between;margin-top:8px}
+.example-chips{margin-top:24px}.example-chips:before{content:"Try";font-size:.875rem;color:var(--muted)}
+.chip-btn{background:transparent;border-color:var(--line);font-weight:400}
+section.out{margin-top:32px}
+#loading-panel,#clarify-panel,#placeholders-block,#details-panel{padding:20px 24px}
+#placeholders-block,#details-panel{margin-top:16px}
+#details-panel>*+*{margin-top:16px}
+#placeholders-container{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:12px 16px;margin-top:12px}
+#placeholders-container .field{margin:0}
+.sample{border-top:1px solid var(--line);padding-top:24px;display:grid;grid-template-columns:6rem 1fr;gap:12px 16px;margin:0;font-size:.875rem}
+.sample dt{color:var(--muted)}.sample dd{margin:0}
+#result-panel{overflow:hidden}#result-panel>*{margin:16px 24px}
+#result-panel>.panel-header{margin:0;padding:8px 8px 8px 24px;border-bottom:1px solid var(--line)}
+.prompt-output{font:inherit;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.slot-highlight,.inline-notice,.banner{background:var(--note-bg);color:var(--note);border-radius:4px;padding:0 4px}
+.inline-notice,.banner{padding:8px 12px;font-size:.875rem}.banner{margin-top:12px}
+label{font-size:.875rem;font-weight:500}.field{display:flex;flex-direction:column;gap:4px;margin:12px 0}
+.tag-list{display:flex;flex-wrap:wrap;gap:4px 16px;padding:0;margin:0;list-style:none}
+.assumptions-block ul{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:4px;font-size:.875rem;color:var(--muted)}
+.btn-spinner{display:inline-block;width:12px;height:12px;margin-right:8px;border:2px solid;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){.btn-spinner{animation:none}}
+footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
+footer p{margin:0}
+footer a{color:var(--muted);text-decoration:none}
+footer a:hover{color:var(--text);text-decoration:underline}
+.skip-link{position:absolute;left:-999px}.skip-link:focus{left:16px;top:16px;z-index:9;background:var(--card)}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+</style>
 </head>
 <body>
-  <main>
-    <header>
-      <h1>Reframe</h1>
-      <p>Turn a rough query into a clear, structured prompt without answering it.</p>
-    </header>
+<a class="skip-link" href="#query">Skip to your query</a>
+<nav><div class="bar"><span class="logo" translate="no"><b aria-hidden="true">R</b>Reframe</span>
+<div class="row">
+<a class="icon-btn" href="https://github.com/kaizen2310/Reframe" target="_blank" rel="noopener noreferrer" aria-label="View Reframe on GitHub" title="View on GitHub">
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"></path>
+  </svg>
+</a>
+<button type="button" id="theme-toggle" class="icon-btn" aria-label="Switch color theme" title="Switch color theme">
+  <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="4"></circle>
+    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+  </svg>
+  <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+  </svg>
+</button></div></div></nav>
+<main class="wrap">
+<header class="hero"><h1>Turn a rough question into a clear prompt</h1>
+<p>Reframe rewrites your question so an AI assistant understands it. It never answers it for you.</p></header>
+<form id="improve-form" novalidate>
+ <div class="card composer">
+  <label class="visually-hidden" for="query">Your rough query</label>
+  <textarea id="query" maxlength="4000" required placeholder="What do you want help with? e.g. make my Python script faster"></textarea>
+  <div class="tools">
+   <div class="seg" role="group" aria-label="Style"></div>
+   <select id="mode" hidden><option value="default">Default</option><option value="concise">Concise</option><option value="detailed">Detailed</option><option value="coding">Coding</option><option value="research">Research</option></select>
+   <div class="button-group"><button type="button" id="restore-btn" hidden>Restore original</button><button type="button" id="clear-query-btn" hidden>Clear</button>
+   <button type="submit" id="improve-btn" class="primary"><span id="improve-btn-spinner" class="btn-spinner" hidden></span><span id="improve-btn-label">Improve prompt</span></button></div>
+  </div>
+ </div>
+ <div class="row under hint"><span>Ctrl or ⌘ + Enter to run. Don't paste private data.</span><span id="char-count">0 / 4,000</span></div>
+</form>
+<div id="error-banner" class="banner" role="alert" hidden><span id="error-text"></span></div>
+<div class="example-chips">
+ <button type="button" class="chip-btn" data-example="write about climate change" data-mode="default">Write about climate change</button>
+ <button type="button" class="chip-btn" data-example="make my python code faster" data-mode="coding">Make my Python code faster</button>
+ <button type="button" class="chip-btn" data-example="What is the capital of France?" data-mode="default">Capital of France</button>
+</div>
+<section class="out" aria-label="Result">
+<div id="empty-panel"><dl class="sample">
+<dt>You write</dt><dd>make my python code faster</dd>
+<dt>Example result</dt><dd>Help me speed up this Python code: <span class="slot-highlight">[code]</span>. It currently takes <span class="slot-highlight">[runtime]</span>. Keep the output the same and explain each change.</dd>
+</dl></div>
+<div id="loading-panel" role="status" hidden><p>Rewriting your prompt…</p>
+  <p id="slow-note" class="hint" hidden>Still working. Free-tier API rate limits can make this take a bit longer.</p></div>
+<div id="clarify-panel" hidden><form id="clarify-form" novalidate>
+  <h2>A few quick questions</h2><p class="hint">Answer any that help.</p>
+  <div id="questions-container"></div>
+  <button type="submit" id="continue-btn" class="primary"><span id="continue-btn-spinner" class="btn-spinner" hidden></span><span id="continue-btn-label">Generate Prompt</span></button>
+ </form></div>
+ <div id="result-panel" hidden>
+  <div class="panel-header"><h2>Better prompt</h2><div class="button-group">
+   <button type="button" id="use-prompt-btn">Use as query</button>
+   <button type="button" id="copy-btn" class="primary"><span id="copy-label">Copy</span></button></div></div>
+  <div id="passthrough-note" class="banner" hidden>Your query was already clear, so it was left as is.</div>
+  <pre id="improved-output" class="prompt-output"></pre>
+  <p id="unresolved-warning" class="inline-notice" role="status" hidden></p>
+ </div>
+ <div id="placeholders-block" hidden>
+  <div class="placeholders-header"><h3>Fill in the blanks (optional)</h3><div class="button-group"><span id="placeholder-status" class="hint" aria-live="polite"></span><button type="button" id="clear-placeholders-btn">Clear fields</button></div></div>
+  <p class="hint">Your answers update the Better prompt above and are included when you copy it.</p>
+  <div id="placeholders-container"></div>
+ </div>
+ <div id="details-panel" hidden>
+  <div id="assumptions-block" class="assumptions-block" hidden><h3>Assumptions made</h3><ul id="assumptions-list"></ul></div>
+  <ul id="analysis-tags" class="tag-list" aria-label="Query analysis" hidden></ul>
+  <p id="mode-mismatch-note" class="meta-note" hidden></p>
+  <p id="meta-line" class="meta-line" hidden></p>
+ </div>
+</section>
+<div id="live-announcer" class="visually-hidden" aria-live="polite"></div>
+<footer>
+  <p>Made with <span aria-label="love">♥</span> by <a href="https://github.com/kaizen2310" target="_blank" rel="noopener noreferrer">kaizen2310</a></p>
+  <a href="https://github.com/kaizen2310/Reframe" target="_blank" rel="noopener noreferrer">Source</a>
+</footer>
+</main>
 
-    <section class="card" aria-labelledby="input-heading">
-      <h2 id="input-heading" class="visually-hidden">Enter your query</h2>
-      <form id="improve-form" novalidate>
-        <div class="field">
-          <label for="query">Your rough query</label>
-          <span id="query-hint" class="hint">Up to 4,000 characters. Simple lookups pass through as is.</span>
-          <textarea
-            id="query"
-            name="query"
-            maxlength="4000"
-            aria-describedby="query-hint"
-            placeholder="e.g. write about climate change"
-            required
-          ></textarea>
-          <div class="meta-row">
-            <span id="char-count">0 / 4000</span>
-            <span>Press Ctrl+Enter (or Cmd+Enter) to improve</span>
-          </div>
-        </div>
-
-        <div class="controls-row">
-          <div class="field mode-group">
-            <label for="mode">Mode</label>
-            <select id="mode" name="mode">
-              <option value="default">Default</option>
-              <option value="concise">Concise</option>
-              <option value="detailed">Detailed</option>
-              <option value="coding">Coding</option>
-              <option value="research">Research</option>
-            </select>
-          </div>
-          <div class="button-group">
-            <button type="button" id="restore-btn" hidden>Restore original</button>
-            <button type="submit" id="improve-btn" class="primary">Improve</button>
-          </div>
-        </div>
-      </form>
-    </section>
-
-    <div id="error-banner" class="banner error" role="alert" hidden>
-      <span aria-hidden="true">⚠</span>
-      <span id="error-text"></span>
-    </div>
-
-    <section id="loading-panel" class="card loading-box" hidden aria-label="Loading">
-      <progress aria-label="Improving prompt"></progress>
-      <p class="loading-text">Improving your prompt… Free-tier API rate limits apply, so calls may take a moment.</p>
-    </section>
-
-    <section id="clarify-panel" class="card" hidden aria-labelledby="clarify-heading">
-      <form id="clarify-form" class="clarify-form" novalidate>
-        <h2 id="clarify-heading">A few quick questions</h2>
-        <p class="hint clarify-hint">Your request could mean a few different things. Answer any that help, then continue.</p>
-        <div id="questions-container"></div>
-        <div class="button-group">
-          <button type="submit" id="continue-btn" class="primary">Continue</button>
-        </div>
-      </form>
-    </section>
-
-    <section id="result-panel" class="card" hidden aria-labelledby="result-heading">
-      <div class="result-header">
-        <h2 id="result-heading">Improved prompt</h2>
-        <div class="button-group">
-          <button type="button" id="use-prompt-btn">Use this prompt</button>
-          <button type="button" id="copy-btn">Copy</button>
-        </div>
-      </div>
-
-      <div id="passthrough-note" class="banner info passthrough-banner" hidden>
-        <span aria-hidden="true">ℹ</span>
-        <span>Your query was already clear, so it was left as is.</span>
-      </div>
-
-      <ul id="analysis-tags" class="tag-list" aria-label="Query analysis" hidden></ul>
-
-      <pre id="improved-output" class="prompt-output"></pre>
-
-      <div id="placeholders-block" class="placeholders-block" hidden>
-        <div class="placeholders-header">
-          <h3>Fill placeholders (optional)</h3>
-          <button type="button" id="clear-placeholders-btn" class="placeholder-clear-btn">Clear fields</button>
-        </div>
-        <p class="hint clarify-hint">Fill any slots below to replace matching [brackets] above before copying or reusing.</p>
-        <div id="placeholders-container" class="placeholders-grid"></div>
-      </div>
-
-      <div id="assumptions-block" class="assumptions-block" hidden>
-        <h3>Assumptions made</h3>
-        <ul id="assumptions-list"></ul>
-      </div>
-
-      <p id="meta-line" class="hint meta-line" hidden></p>
-    </section>
-
-    <div id="live-announcer" class="visually-hidden" aria-live="polite"></div>
-  </main>
-
-  <script>
+<script>
     (() => {
+      const API_BASE = String(window.REFRAME_API_BASE || "").replace(/\/+$/, "");
+      const numberFmt = new Intl.NumberFormat();
+
+      const themeMeta = document.querySelector('meta[name="color-scheme"]');
+      const themeToggle = document.getElementById("theme-toggle");
+
       const form = document.getElementById("improve-form");
       const queryEl = document.getElementById("query");
       const modeEl = document.getElementById("mode");
       const charCountEl = document.getElementById("char-count");
+      const clearQueryBtn = document.getElementById("clear-query-btn");
       const improveBtn = document.getElementById("improve-btn");
+      const improveBtnSpinner = document.getElementById("improve-btn-spinner");
+      const improveBtnLabel = document.getElementById("improve-btn-label");
       const restoreBtn = document.getElementById("restore-btn");
 
       const errorBanner = document.getElementById("error-banner");
       const errorText = document.getElementById("error-text");
+
+      const emptyPanel = document.getElementById("empty-panel");
       const loadingPanel = document.getElementById("loading-panel");
 
       const clarifyPanel = document.getElementById("clarify-panel");
       const clarifyForm = document.getElementById("clarify-form");
       const questionsContainer = document.getElementById("questions-container");
       const continueBtn = document.getElementById("continue-btn");
+      const continueBtnSpinner = document.getElementById("continue-btn-spinner");
+      const continueBtnLabel = document.getElementById("continue-btn-label");
 
       const resultPanel = document.getElementById("result-panel");
+      const detailsPanel = document.getElementById("details-panel");
       const passthroughNote = document.getElementById("passthrough-note");
       const analysisTags = document.getElementById("analysis-tags");
+      const modeMismatchNote = document.getElementById("mode-mismatch-note");
       const improvedOutput = document.getElementById("improved-output");
+      const unresolvedWarning = document.getElementById("unresolved-warning");
       const placeholdersBlock = document.getElementById("placeholders-block");
+      const placeholderStatus = document.getElementById("placeholder-status");
       const placeholdersContainer = document.getElementById("placeholders-container");
       const clearPlaceholdersBtn = document.getElementById("clear-placeholders-btn");
       const assumptionsBlock = document.getElementById("assumptions-block");
@@ -599,6 +221,7 @@
       const metaLine = document.getElementById("meta-line");
       const usePromptBtn = document.getElementById("use-prompt-btn");
       const copyBtn = document.getElementById("copy-btn");
+      const copyLabel = document.getElementById("copy-label");
       const announcer = document.getElementById("live-announcer");
 
       let backupOriginalQuery = null;
@@ -606,7 +229,53 @@
       let pendingQuestions = [];
       let rawImprovedPrompt = "";
       let placeholderInputs = [];
+      let lastUsedMode = "default";
       let copyResetTimer = null;
+
+      function apiUrl(path) {
+        return `${API_BASE}${path}`;
+      }
+
+      /* Theme toggle: 2-state override over system preference */
+      function getSystemScheme() {
+        return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+
+      function getRenderedScheme() {
+        const current = themeMeta.content;
+        return current === "light" || current === "dark" ? current : getSystemScheme();
+      }
+
+      function applyStoredScheme(value) {
+        themeMeta.content = value === "light" || value === "dark" ? value : "light dark";
+        const nextTheme = getRenderedScheme() === "dark" ? "light" : "dark";
+        const label = `Switch to ${nextTheme} theme`;
+        themeToggle.setAttribute("aria-label", label);
+        themeToggle.title = label;
+      }
+
+      themeToggle.addEventListener("click", () => {
+        const systemScheme = getSystemScheme();
+        const target = getRenderedScheme() === "dark" ? "light" : "dark";
+        try {
+          if (target === systemScheme) {
+            localStorage.removeItem("color-scheme");
+            applyStoredScheme(null);
+          } else {
+            localStorage.setItem("color-scheme", target);
+            applyStoredScheme(target);
+          }
+        } catch {
+          applyStoredScheme(target === systemScheme ? null : target);
+        }
+        announce(`Switched to ${target} theme.`);
+      });
+
+      window.addEventListener("storage", (e) => {
+        if (e.key === "color-scheme") {
+          applyStoredScheme(e.newValue);
+        }
+      });
 
       function announce(msg) {
         announcer.textContent = "";
@@ -616,7 +285,9 @@
       }
 
       function updateCharCount() {
-        charCountEl.textContent = `${queryEl.value.length} / 4000`;
+        const len = queryEl.value.length;
+        charCountEl.textContent = `${numberFmt.format(len)} / ${numberFmt.format(4000)}`;
+        clearQueryBtn.hidden = len === 0;
       }
 
       function setError(message) {
@@ -629,10 +300,23 @@
         errorBanner.hidden = false;
       }
 
+      let busy = false;
+      let slowTimer = null;
       function setLoading(isLoading) {
+        const slow = document.getElementById('slow-note');
+        clearTimeout(slowTimer);
+        slow.hidden = true;
+        if (isLoading) slowTimer = setTimeout(() => { slow.hidden = false; }, 6000);
         loadingPanel.hidden = !isLoading;
+        if (isLoading) {
+          emptyPanel.hidden = true;
+        }
         improveBtn.disabled = isLoading;
+        improveBtnSpinner.hidden = !isLoading;
+        improveBtnLabel.textContent = isLoading ? "Improving…" : "Improve prompt";
         continueBtn.disabled = isLoading;
+        continueBtnSpinner.hidden = !isLoading;
+        continueBtnLabel.textContent = isLoading ? "Generating…" : "Generate Prompt";
       }
 
       function syncRestoreButton() {
@@ -645,15 +329,57 @@
         clarifyPanel.hidden = true;
         passthroughNote.hidden = true;
         analysisTags.hidden = true;
+        modeMismatchNote.hidden = true;
+        modeMismatchNote.textContent = "";
+        unresolvedWarning.hidden = true;
+        unresolvedWarning.textContent = "";
         placeholdersBlock.hidden = true;
         placeholdersContainer.textContent = "";
         placeholderInputs = [];
         rawImprovedPrompt = "";
         assumptionsBlock.hidden = true;
         metaLine.hidden = true;
+        detailsPanel.hidden = true;
       }
 
-      function applyPlaceholderValues() {
+      function syncDetailsPanel() {
+        const hasAny =
+          !assumptionsBlock.hidden ||
+          !analysisTags.hidden ||
+          !modeMismatchNote.hidden ||
+          !metaLine.hidden;
+        detailsPanel.hidden = !hasAny;
+      }
+
+      function countUnfilledPlaceholders() {
+        let unfilled = 0;
+        for (const item of placeholderInputs) {
+          if (!item.input.value.trim()) unfilled += 1;
+        }
+        return unfilled;
+      }
+
+      function syncPlaceholderStatus() {
+        const total = placeholderInputs.length;
+        if (total === 0) {
+          placeholderStatus.textContent = "";
+          unresolvedWarning.hidden = true;
+          unresolvedWarning.textContent = "";
+          return;
+        }
+        const unfilled = countUnfilledPlaceholders();
+        if (unfilled > 0) {
+          placeholderStatus.dataset.state = "warn";
+          placeholderStatus.textContent = `${unfilled} of ${total} unfilled`;
+        } else {
+          placeholderStatus.dataset.state = "ok";
+          placeholderStatus.textContent = `All ${total} filled`;
+          unresolvedWarning.hidden = true;
+          unresolvedWarning.textContent = "";
+        }
+      }
+
+      function getResolvedPromptText() {
         let rendered = rawImprovedPrompt;
         for (const item of placeholderInputs) {
           const val = item.input.value.trim();
@@ -661,7 +387,29 @@
             rendered = rendered.split(item.token).join(val);
           }
         }
-        improvedOutput.textContent = rendered;
+        return rendered;
+      }
+
+      function renderHighlightedPrompt(text) {
+        improvedOutput.textContent = "";
+        const tokenPattern = /(\[[^\]\r\n]{2,80}\])/g;
+        const parts = text.split(tokenPattern);
+        for (const part of parts) {
+          if (!part) continue;
+          if (/^\[[^\]\r\n]{2,80}\]$/.test(part) && !/^\[\d+\]$/.test(part)) {
+            const mark = document.createElement("mark");
+            mark.className = "slot-highlight";
+            mark.textContent = part;
+            improvedOutput.appendChild(mark);
+          } else {
+            improvedOutput.appendChild(document.createTextNode(part));
+          }
+        }
+      }
+
+      function applyPlaceholderValues() {
+        renderHighlightedPrompt(getResolvedPromptText());
+        syncPlaceholderStatus();
       }
 
       function renderPlaceholders(promptText) {
@@ -690,14 +438,15 @@
           label.textContent = token.slice(1, -1);
 
           const isMultiline = /\b(code|snippet|text|data|passage)\b/i.test(token);
+          const isUrl = /\b(url|link|website)\b/i.test(token) && !/\b(code|repo|repository)\b/i.test(token);
           const input = document.createElement(isMultiline ? "textarea" : "input");
           if (!isMultiline) {
-            input.type = "text";
+            input.type = isUrl ? "url" : "text";
           }
           input.id = inputId;
           input.name = inputId;
           input.autocomplete = "off";
-          input.placeholder = token;
+          input.placeholder = `Enter ${token.slice(1, -1).toLowerCase()}…`;
           input.addEventListener("input", applyPlaceholderValues);
 
           wrapper.appendChild(label);
@@ -705,25 +454,48 @@
           placeholdersContainer.appendChild(wrapper);
           placeholderInputs.push({ token, input });
         });
+        syncPlaceholderStatus();
         placeholdersBlock.hidden = false;
       }
 
-      function renderTags(analysis) {
+      function renderTags(analysis, selectedMode) {
         analysisTags.textContent = "";
+        modeMismatchNote.hidden = true;
+        modeMismatchNote.textContent = "";
         if (!analysis) {
           analysisTags.hidden = true;
           return;
         }
+        const complexityTip =
+          analysis.complexity === "simple"
+            ? "Simple queries pass through unchanged without Stage 2."
+            : "Complex queries are expanded into a structured prompt.";
+        const ambiguityTip =
+          analysis.ambiguity === "high"
+            ? "High ambiguity triggers up to 3 clarifying questions before building."
+            : "Medium/low ambiguity builds the prompt directly using editable [placeholders] where needed.";
         const pairs = [
-          `Task: ${analysis.task_type}`,
-          `Complexity: ${analysis.complexity}`,
-          `Ambiguity: ${analysis.ambiguity}`,
+          ["Mode", selectedMode, "The mode you selected to shape the generated prompt style and depth."],
+          ["Detected task", analysis.task_type, "The core action Stage 1 detected from your query."],
+          ["Complexity", analysis.complexity, complexityTip],
+          ["Ambiguity", analysis.ambiguity, ambiguityTip],
         ];
-        for (const label of pairs) {
+        for (const [key, value, tip] of pairs) {
           const li = document.createElement("li");
           li.className = "tag";
-          li.textContent = label;
+          li.title = tip;
+          const strong = document.createElement("strong");
+          strong.textContent = `${key}:`;
+          li.appendChild(strong);
+          li.appendChild(document.createTextNode(` ${value}`));
           analysisTags.appendChild(li);
+        }
+        if (
+          (selectedMode === "coding" && analysis.task_type !== "coding") ||
+          (selectedMode === "research" && analysis.task_type !== "research")
+        ) {
+          modeMismatchNote.textContent = `Mode "${selectedMode}" controls how the prompt is framed; detected task "${analysis.task_type}" reflects your query’s core action.`;
+          modeMismatchNote.hidden = false;
         }
         analysisTags.hidden = false;
       }
@@ -761,12 +533,14 @@
           input.id = inputId;
           input.name = inputId;
           input.autocomplete = "off";
+          input.placeholder = "Optional answer…";
 
           wrapper.appendChild(label);
           wrapper.appendChild(input);
           questionsContainer.appendChild(wrapper);
         });
 
+        emptyPanel.hidden = true;
         clarifyPanel.hidden = false;
         resultPanel.hidden = true;
         const firstInput = questionsContainer.querySelector("input");
@@ -775,10 +549,10 @@
 
       function formatErrorMessage(status, data) {
         if (status === 400) {
-          return "Please enter a query before clicking Improve.";
+          return "Enter a query before clicking Improve prompt.";
         }
         if (status === 413) {
-          return "Your query is over 4,000 characters. Please shorten it and try again.";
+          return "Your query is over 4,000 characters. Shorten it and try again.";
         }
         if (status === 429) {
           const wait = data && data.retry_after_seconds ? ` Wait about ${data.retry_after_seconds} seconds.` : "";
@@ -786,34 +560,38 @@
         }
         if (status === 503) {
           const wait = data && data.retry_after_seconds
-            ? ` Please wait about ${data.retry_after_seconds} seconds and try again.`
-            : " Please wait a minute and try again.";
+            ? ` Wait about ${data.retry_after_seconds} seconds and try again.`
+            : " Wait a minute and try again.";
           return `All AI providers are temporarily busy or out of daily quota.${wait}`;
         }
         if (data && typeof data.detail === "string" && data.detail.trim()) {
           return data.detail;
         }
-        return "Something went wrong while improving your prompt. Please try again.";
+        return "Something went wrong while improving your prompt. Try again.";
       }
 
       async function sendImprove(query, answers = null) {
+        if (busy) return;
+        busy = true;
         setError("");
         hideResults();
         setLoading(true);
 
         try {
+          lastUsedMode = modeEl.value;
           const payload = {
             query,
-            mode: modeEl.value,
+            mode: lastUsedMode,
           };
           if (answers !== null) {
             payload.answers = answers;
           }
 
-          const response = await fetch("/improve", {
+          const response = await fetch(apiUrl("/improve"), {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(payload),
+            signal: AbortSignal.timeout(120000),
           });
 
           let data = null;
@@ -839,36 +617,66 @@
           backupOriginalQuery = query;
           syncRestoreButton();
           rawImprovedPrompt = data.improved_prompt || "";
-          improvedOutput.textContent = rawImprovedPrompt;
 
           if (data.status === "passthrough") {
             passthroughNote.hidden = false;
-            renderTags(null);
+            renderTags(null, lastUsedMode);
             renderPlaceholders("");
+            improvedOutput.textContent = rawImprovedPrompt;
             renderAssumptions([]);
             metaLine.hidden = true;
             announce("Query passed through unchanged.");
           } else {
             passthroughNote.hidden = true;
-            renderTags(data.analysis);
+            renderTags(data.analysis, lastUsedMode);
             renderPlaceholders(rawImprovedPrompt);
+            renderHighlightedPrompt(rawImprovedPrompt);
             renderAssumptions(data.assumptions);
             if (data.meta) {
               const cacheLabel = data.meta.cached ? "cached" : "live";
-              metaLine.textContent = `Provider: ${data.meta.provider} (${data.meta.model}) · ${cacheLabel} · prompt ${data.meta.prompt_version}`;
+              metaLine.textContent = `${data.meta.provider} (${data.meta.model}) · ${cacheLabel}`;
               metaLine.hidden = false;
             }
             announce("Improved prompt is ready.");
           }
 
-          copyBtn.textContent = "Copy";
+          syncDetailsPanel();
+          copyLabel.textContent = "Copy";
+          emptyPanel.hidden = true;
           resultPanel.hidden = false;
         } catch {
-          setError("Could not reach the local server. Check that uvicorn is running and try again.");
+          setError("Could not reach the backend server. Make sure the local server is running and try again.");
         } finally {
+          busy = false;
           setLoading(false);
+          if (answers !== null && resultPanel.hidden) clarifyPanel.hidden = false;
+          emptyPanel.hidden = !(resultPanel.hidden && clarifyPanel.hidden);
         }
       }
+
+      document.querySelectorAll(".chip-btn[data-example]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          queryEl.value = btn.dataset.example || "";
+          if (btn.dataset.mode) {
+            modeEl.value = btn.dataset.mode;
+            modeEl.dispatchEvent(new Event("change"));
+          }
+          backupOriginalQuery = null;
+          syncRestoreButton();
+          updateCharCount();
+          setError("");
+          queryEl.focus();
+        });
+      });
+
+      clearQueryBtn.addEventListener("click", () => {
+        queryEl.value = "";
+        updateCharCount();
+        setError("");
+        backupOriginalQuery = null;
+        syncRestoreButton();
+        queryEl.focus();
+      });
 
       queryEl.addEventListener("input", () => {
         updateCharCount();
@@ -892,12 +700,12 @@
         e.preventDefault();
         const raw = queryEl.value;
         if (!raw.trim()) {
-          setError("Please enter a query before clicking Improve.");
+          setError("Enter a query before clicking Improve prompt.");
           queryEl.focus();
           return;
         }
         if (raw.length > 4000) {
-          setError("Your query is over 4,000 characters. Please shorten it and try again.");
+          setError("Your query is over 4,000 characters. Shorten it and try again.");
           queryEl.focus();
           return;
         }
@@ -928,14 +736,22 @@
       });
 
       usePromptBtn.addEventListener("click", () => {
-        const text = improvedOutput.textContent || "";
+        const text = getResolvedPromptText();
         if (!text) return;
+        const unfilled = countUnfilledPlaceholders();
         queryEl.value = text;
         updateCharCount();
         setError("");
         syncRestoreButton();
         queryEl.focus();
-        announce("Improved prompt loaded into query box.");
+        if (unfilled > 0) {
+          unresolvedWarning.textContent = `Loaded into editor with ${unfilled} unfilled placeholder${unfilled === 1 ? "" : "s"}. Fill them before sending to an AI assistant.`;
+          unresolvedWarning.hidden = false;
+          announce(`Improved prompt loaded with ${unfilled} unfilled placeholders.`);
+        } else {
+          unresolvedWarning.hidden = true;
+          announce("Improved prompt loaded into query box.");
+        }
       });
 
       restoreBtn.addEventListener("click", () => {
@@ -949,7 +765,7 @@
       });
 
       copyBtn.addEventListener("click", async () => {
-        const text = improvedOutput.textContent || "";
+        const text = getResolvedPromptText();
         if (!text) return;
         let copied = false;
         if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -972,19 +788,43 @@
         }
 
         if (copied) {
-          copyBtn.textContent = "Copied!";
-          announce("Improved prompt copied to clipboard.");
+          const unfilled = countUnfilledPlaceholders();
+          copyLabel.textContent = "Copied!";
+          if (unfilled > 0) {
+            unresolvedWarning.textContent = `Copied with ${unfilled} unfilled placeholder${unfilled === 1 ? "" : "s"}. Fill them before sending to an AI assistant.`;
+            unresolvedWarning.hidden = false;
+            announce(`Improved prompt copied with ${unfilled} unfilled placeholders.`);
+          } else {
+            unresolvedWarning.hidden = true;
+            announce("Improved prompt copied to clipboard.");
+          }
           if (copyResetTimer) window.clearTimeout(copyResetTimer);
           copyResetTimer = window.setTimeout(() => {
-            copyBtn.textContent = "Copy";
+            copyLabel.textContent = "Copy";
           }, 2000);
         } else {
-          setError("Could not copy automatically. Please select and copy the text manually.");
+          setError("Could not copy automatically. Select and copy the text manually.");
         }
       });
 
+      applyStoredScheme(themeMeta.content);
       updateCharCount();
     })();
   </script>
+<script id="ui-extra">
+const mode = document.getElementById("mode"), seg = document.querySelector(".seg");
+const sync = () => seg.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.value === mode.value));
+for (const o of mode.options) {
+  const b = document.createElement("button");
+  b.type = "button"; b.value = o.value; b.textContent = o.text;
+  b.onclick = () => { mode.value = o.value; sync(); };
+  seg.append(b);
+}
+mode.addEventListener("change", sync);
+sync();
+const result = document.getElementById("result-panel");
+new MutationObserver(() => { if (!result.hidden) result.scrollIntoView({ block: "nearest" }); })
+  .observe(result, { attributes: true, attributeFilter: ["hidden"] });
+</script>
 </body>
 </html>

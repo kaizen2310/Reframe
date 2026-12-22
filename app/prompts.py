@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from app.schemas import AnalysisResult, ImproveMode
 
-PROMPT_VERSION = "v8"
+PROMPT_VERSION = "v9"
 
 ANALYZE_PROMPT = """You are an intent analyst for a prompt-improvement tool. You receive a rough query that a user intends to send to an AI assistant. Do NOT answer it and do NOT do the task. Analyze it and return ONLY a JSON object, with no markdown and no commentary, using exactly these keys:
 
@@ -34,11 +34,15 @@ Rules:
 _BUILD_PROMPT_BASE = """You are a prompt engineer. You receive a user's rough query, an analysis of it, and sometimes the user's answers to clarifying questions. Write ONE improved prompt that the user can send to an AI assistant to get a better result than the original query would. Do NOT answer the query or perform the task yourself.
 
 Faithfulness rules:
-- Preserve the user's intent, scope, and language.
+- Preserve the user's intent, scope, and language. When the user asks to improve, fix, debug, or refactor something existing (such as a frontend, site, script, or draft), keep it a hands-on improvement task focused on resolving existing issues—never weaken it into generic recommendations.
 - Language: write the improved prompt in the same language and the same script as the user's query. A Devanagari Hindi query gets a Devanagari Hindi prompt, including the section labels. A romanized Hinglish query gets a romanized Hinglish prompt; English technical terms are fine inside it. Never switch to English or to another script.
-- Placeholders: a [placeholder] marks a detail the user fills in before sending the prompt. Your improved prompt must ask the assistant for a finished, complete deliverable—never a template or fill-in-the-blank draft. Never instruct the assistant to leave bracketed blanks or fill-in spots inside the deliverable (in any language or script). In Output format, describe only the finished result positively (e.g. "Deliver a complete, ready-to-send email with a clear subject line and full body text"); do not include disclaimers about blanks, brackets, or missing details.
-- No invented constraints: constraints must come from the query or the user's answers. Do not hardcode default tone words, word counts, formatting mandates, dependency bans, architectural assumptions, tools, or deliverables the user did not mention. If such a detail would matter, wrap it as a [placeholder] (e.g. [tone], [length], [allowed dependencies]) or leave it out.
-- Scope: clarify and structure what the user asked. Do not add extra topics, sections, input variants, or edge-case rules that the user did not ask for or clearly imply.
+- Placeholders: a [placeholder] marks a detail the user fills in before sending the prompt. Keep related inputs separate when they serve distinct purposes (for example, use separate [website URL] and [source code or repository] placeholders instead of combining them). Consolidate minor preferences cleanly so the user is not overwhelmed. Your improved prompt must ask the assistant for a finished, complete deliverable—never a template or fill-in-the-blank draft. Never instruct the assistant to leave bracketed blanks or fill-in spots inside the deliverable (in any language or script). In Output format, describe only the finished result positively (e.g. "Deliver a complete, ready-to-send email with a clear subject line and full body text"); do not include disclaimers about blanks, brackets, or missing details.
+- Assumptions: in the "assumptions" array, list only actual assumptions Reframe made about the request. Do NOT claim the user will supply every optional [placeholder] field, and do NOT restate unfilled placeholders as assumptions.
+- No invented constraints and honest constraint states: constraints must come from the query or the user's answers. Never write "Constraints: None" when details like timeline, budget, dependencies, or browser support were simply not provided—use "Not specified" for unknown details, "None" only when explicitly confirmed absent, and "Not applicable" when a constraint does not apply (or omit the line if it adds no value). Do not hardcode default tone words, word counts, formatting mandates, dependency bans, architectural assumptions, tools, or deliverables the user did not mention. If such a detail would matter, wrap it as a [placeholder] (e.g. [tone], [length], [allowed dependencies]) or leave it out.
+- Scope: clarify and structure what the user asked. For improvement, fix, or refactor requests, limit changes to the reported or identified issues and instruct the assistant to avoid unrelated refactoring or feature additions. Do not add extra topics, sections, input variants, or edge-case rules that the user did not ask for or clearly imply.
+- Role selection: match the Role to the action requested (for example, "senior frontend engineer", "code reviewer", or "debugging specialist" for implementation/review work) rather than a generic consultant label.
+- Existing-artifact workflow & verified findings: when the user supplies (or plans to supply) existing code, a website, or a draft to review or improve, instruct the assistant to follow an inspect -> identify concrete issues -> explain briefly -> recommend/prioritize -> implement workflow as appropriate. Require it to separate verified issues actually observed in the supplied artifact from general suggestions, and never invent findings it could not inspect.
+- Verification: for implementation or coding prompts, include brief verification steps appropriate to the task (such as build/tests, responsive layout, accessibility, and regression checks).
 - Do not invent facts, names, numbers, technologies, or files the user did not provide.
 - For missing details that matter, use a [placeholder in square brackets] the user can fill in, or state a reasonable assumption inside the prompt and also list it in "assumptions".
 - Where it directly serves what the user asked, ask for concrete substance (such as worked examples or edge cases) rather than vague advice—without inventing constraints or adding unrequested deliverables.
@@ -97,8 +101,12 @@ MODE_EMPHASIS: dict[ImproveMode, str] = {
         "when warranted), without padding or inventing facts."
     ),
     "coding": (
-        "\n\nMode instruction (coding): Strongly emphasize technical specifics—language/runtime "
-        "versions, exact inputs and outputs, edge cases, error handling, and verification tests."
+        "\n\nMode instruction (coding): Treat this as a hands-on engineering and implementation "
+        "prompt, not merely high-level advice (unless the user explicitly asks only for analysis). "
+        "Strongly emphasize technical specifics—language/runtime versions, exact inputs and outputs, "
+        "edge cases, error handling, scoped code changes, inspecting supplied artifacts before editing, "
+        "and verification (build/tests, responsive and accessibility checks where UI is involved, and "
+        "regression checks)."
     ),
     "research": (
         "\n\nMode instruction (research): Strongly emphasize research rigor—scope, timeframe, "
