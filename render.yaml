@@ -12,7 +12,7 @@ services:
       - key: PRIMARY_PROVIDER
         value: gemini
       - key: FALLBACK_PROVIDERS
-        value: groq,mistral
+        value: groq
       - key: ALLOWED_ORIGINS
         sync: false
       - key: GEMINI_API_KEY
