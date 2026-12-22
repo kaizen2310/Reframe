@@ -6,8 +6,14 @@ This note reflects the project state after archiving `v7` and fixing the evaluat
 
 ## 1. Current Baseline & Archived Artifacts
 
-- **Prompt version:** `PROMPT_VERSION = "v8"` (`app/prompts.py`).
-- **Completed clean `v7` baseline (archived locally/in repo):**
+- **Prompt version:** `PROMPT_VERSION = "v8"` (`app/prompts.py`) — kept as default after the clean `queries_extra.json` comparison showed no measurable difference from `v7` while removing earlier query leakage.
+- **Completed clean `v7` vs `v8` comparison on `eval/queries_extra.json` (24 queries, strict no-fallback):**
+  - Both runs used **Generator:** `gemini` (`gemini-3.5-flash-lite`), **Answerer:** `gemini` (`gemini-3.5-flash-lite`), **Judge:** `groq` (`openai/gpt-oss-120b`), `--length-cap 400`, `seed=42`.
+  - **`v7` extra** (`eval/archive/results_v7_extra.md`): **84.6%** vs raw (`11W / 2L / 9T` — 13 decisive of 22 judged, 95% Wilson CI `57.8%–95.7%`, `p=0.0225`), flip `40.9%` (`9/22`), intent all-3 `68.2%` (`15/22`: L `21/22`, C `16/22`, S `22/22`), lint `0/22`, routing `0/24`, passthrough `2/2`.
+  - **`v8` extra** (`eval/archive/results_v8_extra.md`): **77.8%** vs raw (`14W / 4L / 4T` — 18 decisive of 22 judged, 95% Wilson CI `54.8%–91.0%`, `p=0.0309`), flip `18.2%` (`4/22`), intent all-3 `54.5%` (`12/22`: L `21/22`, C `12/22`, S `20/22`), lint `0/22`, routing `0/24`, passthrough `2/2`.
+  - **Paired `v8` vs `v7`** (`eval/archive/results_v8_vs_v7_extra.md`, 22 shared `ok -> ok`): **`v8` showed no measurable difference from `v7`** — **3 wins, 5 losses, 14 ties** (`37.5%`, 8 decisive, 95% Wilson CI `13.7%–69.4%`, `p=0.7266`), **judge position flip rate `63.6%` (`14/22`)**.
+  - **Caveats:** Small sample (`<30` decisive pairs in every run; only 8 decisive in paired `v8` vs `v7`) and high position flip rate (`63.6%`). Earlier `v5`–`v7` prompts also had 4-word eval-query leakage (removed in `v8` and blocked by `test_prompts_do_not_leak_eval_queries`).
+- **Completed earlier `v7` baseline (archived locally/in repo):**
   - `v7` dev (`eval/archive/results_v7_dev.md`, `eval/archive/progress_v7_dev.json`): **76.5%** (`13W / 4L / 7T` — 17 decisive of 24 judged, 95% Wilson CI `52.7%–90.4%`, `p=0.0490`), flip `29.2%` (`7/24`), routing `0/30`.
     - Note: retroactive Devanagari-aware lint flags **`q29`** (`[('q29', False, True)]`) because `आउटपुट प्रारूप` asked for `[ब्रैकेट]` blanks.
     - Generator/answerer: `gemini` (`gemini-3.5-flash-lite`); Judge: `groq` (`qwen/qwen3.8-27b`).
