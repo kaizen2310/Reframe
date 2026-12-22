@@ -1,0 +1,1992 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const saved = localStorage.getItem("color-scheme");
+      if (saved === "light" || saved === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch {}
+  </script>
+  <meta name="theme-color" content="#fafaf9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+  <meta name="description" content="Turn a rough query into a clear, structured prompt without answering it.">
+  <title>Reframe — Prompt Improver</title>
+  <script src="./config.js"></script>
+  <style>
+    :root {
+      color-scheme: light dark;
+
+      /* Palette: warm stone canvas + crisp surface + deep ink + forest teal accent */
+      --bg-light: #fafaf9;
+      --surface-light: #ffffff;
+      --surface-muted-light: #f4f3f0;
+      --text-light: #1c1917;
+      --text-secondary-light: #57534e;
+      --text-tertiary-light: #6b655f;
+      --border-light: #d6d3d1;
+      --border-strong-light: #8f8a83;
+      --accent-light: #0f766e;
+      --accent-hover-light: #115e59;
+      --accent-subtle-light: #f0fdfa;
+      --accent-border-light: #99f6e4;
+      --accent-text-light: #ffffff;
+      --danger-bg-light: #fef2f2;
+      --danger-border-light: #dc2626;
+      --danger-text-light: #991b1b;
+      --info-bg-light: #f0fdfa;
+      --info-border-light: #0d9488;
+      --info-text-light: #134e4a;
+      --placeholder-bg-light: #fef3c7;
+      --placeholder-text-light: #78350f;
+      --skeleton-light: #e7e5e4;
+      --skeleton-sheen-light: #f5f5f4;
+
+      --bg-dark: #111110;
+      --surface-dark: #181817;
+      --surface-muted-dark: #22211f;
+      --text-dark: #f5f5f4;
+      --text-secondary-dark: #b8b3ad;
+      --text-tertiary-dark: #9c968f;
+      --border-dark: #302e2b;
+      --border-strong-dark: #6b655f;
+      --accent-dark: #2dd4bf;
+      --accent-hover-dark: #5eead4;
+      --accent-subtle-dark: #102a27;
+      --accent-border-dark: #115e59;
+      --accent-text-dark: #042f2e;
+      --danger-bg-dark: #2b1416;
+      --danger-border-dark: #f87171;
+      --danger-text-dark: #fecaca;
+      --info-bg-dark: #102a27;
+      --info-border-dark: #2dd4bf;
+      --info-text-dark: #ccfbf1;
+      --placeholder-bg-dark: #3a2a12;
+      --placeholder-text-dark: #fde68a;
+      --skeleton-dark: #262522;
+      --skeleton-sheen-dark: #32302d;
+
+      /* Active semantic tokens (fallback for older engines) */
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --surface-muted: var(--surface-muted-light);
+      --text: var(--text-light);
+      --text-secondary: var(--text-secondary-light);
+      --text-tertiary: var(--text-tertiary-light);
+      --border: var(--border-light);
+      --border-strong: var(--border-strong-light);
+      --accent: var(--accent-light);
+      --accent-hover: var(--accent-hover-light);
+      --accent-subtle: var(--accent-subtle-light);
+      --accent-border: var(--accent-border-light);
+      --accent-text: var(--accent-text-light);
+      --danger-bg: var(--danger-bg-light);
+      --danger-border: var(--danger-border-light);
+      --danger-text: var(--danger-text-light);
+      --info-bg: var(--info-bg-light);
+      --info-border: var(--info-border-light);
+      --info-text: var(--info-text-light);
+      --placeholder-bg: var(--placeholder-bg-light);
+      --placeholder-text: var(--placeholder-text-light);
+      --skeleton: var(--skeleton-light);
+      --skeleton-sheen: var(--skeleton-sheen-light);
+
+      /* Scale */
+      --space-1: 0.25rem;
+      --space-2: 0.5rem;
+      --space-3: 0.75rem;
+      --space-4: 1rem;
+      --space-5: 1.25rem;
+      --space-6: 1.5rem;
+      --space-8: 2rem;
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 12px;
+      --radius-pill: 999px;
+
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+      accent-color: var(--accent);
+    }
+
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) {
+      color-scheme: dark;
+    }
+
+    :root:has(> head > meta[name="color-scheme"][content="light"]) {
+      color-scheme: light;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --surface-muted: var(--surface-muted-dark);
+        --text: var(--text-dark);
+        --text-secondary: var(--text-secondary-dark);
+        --text-tertiary: var(--text-tertiary-dark);
+        --border: var(--border-dark);
+        --border-strong: var(--border-strong-dark);
+        --accent: var(--accent-dark);
+        --accent-hover: var(--accent-hover-dark);
+        --accent-subtle: var(--accent-subtle-dark);
+        --accent-border: var(--accent-border-dark);
+        --accent-text: var(--accent-text-dark);
+        --danger-bg: var(--danger-bg-dark);
+        --danger-border: var(--danger-border-dark);
+        --danger-text: var(--danger-text-dark);
+        --info-bg: var(--info-bg-dark);
+        --info-border: var(--info-border-dark);
+        --info-text: var(--info-text-dark);
+        --placeholder-bg: var(--placeholder-bg-dark);
+        --placeholder-text: var(--placeholder-text-dark);
+        --skeleton: var(--skeleton-dark);
+        --skeleton-sheen: var(--skeleton-sheen-dark);
+      }
+    }
+
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --surface-muted: light-dark(var(--surface-muted-light), var(--surface-muted-dark));
+        --text: light-dark(var(--text-light), var(--text-dark));
+        --text-secondary: light-dark(var(--text-secondary-light), var(--text-secondary-dark));
+        --text-tertiary: light-dark(var(--text-tertiary-light), var(--text-tertiary-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --border-strong: light-dark(var(--border-strong-light), var(--border-strong-dark));
+        --accent: light-dark(var(--accent-light), var(--accent-dark));
+        --accent-hover: light-dark(var(--accent-hover-light), var(--accent-hover-dark));
+        --accent-subtle: light-dark(var(--accent-subtle-light), var(--accent-subtle-dark));
+        --accent-border: light-dark(var(--accent-border-light), var(--accent-border-dark));
+        --accent-text: light-dark(var(--accent-text-light), var(--accent-text-dark));
+        --danger-bg: light-dark(var(--danger-bg-light), var(--danger-bg-dark));
+        --danger-border: light-dark(var(--danger-border-light), var(--danger-border-dark));
+        --danger-text: light-dark(var(--danger-text-light), var(--danger-text-dark));
+        --info-bg: light-dark(var(--info-bg-light), var(--info-bg-dark));
+        --info-border: light-dark(var(--info-border-light), var(--info-border-dark));
+        --info-text: light-dark(var(--info-text-light), var(--info-text-dark));
+        --placeholder-bg: light-dark(var(--placeholder-bg-light), var(--placeholder-bg-dark));
+        --placeholder-text: light-dark(var(--placeholder-text-light), var(--placeholder-text-dark));
+        --skeleton: light-dark(var(--skeleton-light), var(--skeleton-dark));
+        --skeleton-sheen: light-dark(var(--skeleton-sheen-light), var(--skeleton-sheen-dark));
+      }
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      background-color: var(--bg);
+      color: var(--text);
+      -webkit-text-size-adjust: 100%;
+    }
+
+    @media (pointer: fine) {
+      html {
+        overscroll-behavior: none;
+      }
+    }
+
+    body {
+      margin: 0;
+      min-block-size: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+      overflow-x: hidden;
+    }
+
+    .skip-link {
+      position: fixed;
+      inset-block-start: var(--space-3);
+      inset-inline-start: var(--space-3);
+      z-index: 100;
+      padding: var(--space-2) var(--space-4);
+      border-radius: var(--radius-sm);
+      background-color: var(--accent);
+      color: var(--accent-text);
+      font-weight: 600;
+      text-decoration: none;
+      transform: translateY(-200%);
+      transition: transform 150ms var(--ease-out);
+    }
+
+    .skip-link:focus-visible {
+      transform: translateY(0);
+      outline: 3px solid var(--text);
+      outline-offset: 2px;
+    }
+
+    /* Header */
+    .site-header {
+      border-block-end: 1px solid var(--border);
+      background-color: var(--surface);
+    }
+
+    .header-inner {
+      max-inline-size: 50rem;
+      margin-inline: auto;
+      padding-block: var(--space-3);
+      padding-inline: var(--space-4);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      min-inline-size: 0;
+    }
+
+    .brand-mark {
+      inline-size: 2rem;
+      block-size: 2rem;
+      border-radius: var(--radius-sm);
+      background-color: var(--accent);
+      color: var(--accent-text);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      min-inline-size: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      text-wrap: balance;
+    }
+
+    .brand-subtitle {
+      margin: 0;
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+      line-height: 1.3;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      flex-shrink: 0;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background-color: var(--surface-muted);
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      inline-size: 0.45rem;
+      block-size: 0.45rem;
+      border-radius: 50%;
+      background-color: var(--border-strong);
+      flex-shrink: 0;
+    }
+
+    .status-pill[data-state="ok"] .status-dot {
+      background-color: var(--accent);
+    }
+
+    .status-pill[data-state="error"] .status-dot {
+      background-color: var(--danger-border);
+    }
+
+    /* Theme toggle branching without relying on JS classes */
+    .theme-btn .icon-sun,
+    .theme-btn .icon-moon {
+      display: none;
+    }
+
+    /* Default (light OS, no override): show moon to switch to dark */
+    .theme-btn .icon-moon {
+      display: inline-flex;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .theme-btn .icon-moon {
+        display: none;
+      }
+      .theme-btn .icon-sun {
+        display: inline-flex;
+      }
+    }
+
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-btn .icon-moon {
+      display: none;
+    }
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-btn .icon-sun {
+      display: inline-flex;
+    }
+
+    :root:has(> head > meta[name="color-scheme"][content="light"]) .theme-btn .icon-sun {
+      display: none;
+    }
+    :root:has(> head > meta[name="color-scheme"][content="light"]) .theme-btn .icon-moon {
+      display: inline-flex;
+    }
+
+    /* Main centered workspace */
+    .workspace {
+      flex: 1 0 auto;
+      inline-size: 100%;
+      max-inline-size: 50rem;
+      margin-inline: auto;
+      padding-block: var(--space-6) var(--space-8);
+      padding-inline: var(--space-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-5);
+    }
+
+    @media (min-width: 48rem) {
+      .workspace {
+        padding-block: var(--space-8);
+      }
+    }
+
+    .pane {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+      min-inline-size: 0;
+    }
+
+    .panel {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-5);
+      min-inline-size: 0;
+    }
+
+    @media (min-width: 48rem) {
+      .panel {
+        padding: var(--space-6);
+      }
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      margin-block-end: var(--space-4);
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+      text-wrap: balance;
+      scroll-margin-top: var(--space-4);
+    }
+
+    .section-subtitle {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+    }
+
+    /* Form elements */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .field + .field {
+      margin-block-start: var(--space-4);
+    }
+
+    .field-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-2);
+    }
+
+    label {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .hint {
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+      margin: 0;
+    }
+
+    .char-count {
+      font-size: 0.8125rem;
+      color: var(--text-tertiary);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    textarea,
+    input[type="text"],
+    select {
+      font: inherit;
+      font-size: 0.9375rem;
+      color: var(--text);
+      background-color: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 0.65rem 0.8rem;
+      inline-size: 100%;
+      transition: border-color 140ms var(--ease-out), background-color 140ms var(--ease-out);
+    }
+
+    textarea::placeholder,
+    input::placeholder {
+      color: var(--text-tertiary);
+    }
+
+    textarea:hover:not(:focus-visible),
+    input[type="text"]:hover:not(:focus-visible),
+    select:hover:not(:focus-visible) {
+      border-color: var(--text-secondary);
+    }
+
+    #query {
+      field-sizing: content;
+      inline-size: 100%;
+      height: auto;
+      min-block-size: 8.5rem;
+      max-block-size: 24rem;
+      line-height: 1.55;
+      resize: vertical;
+    }
+
+    input[type="text"],
+    select {
+      min-block-size: 2.75rem;
+    }
+
+    select {
+      background-color: var(--surface);
+      color: var(--text);
+    }
+
+    :where(textarea, input, select, button, summary, a):focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    :is(textarea, input):user-invalid {
+      border-color: var(--danger-border);
+    }
+
+    .query-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+      margin-block-start: var(--space-1);
+    }
+
+    .kbd-hint {
+      font-size: 0.8125rem;
+      color: var(--text-tertiary);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    kbd {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 0.1rem 0.35rem;
+      border: 1px solid var(--border);
+      border-block-end-width: 2px;
+      border-radius: 4px;
+      background-color: var(--surface-muted);
+      color: var(--text-secondary);
+    }
+
+    /* Controls bar */
+    .controls-row {
+      margin-block-start: var(--space-5);
+      padding-block-start: var(--space-4);
+      border-block-start: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-4);
+    }
+
+    .mode-group {
+      flex: 1 1 11rem;
+      max-inline-size: 15rem;
+      min-inline-size: 0;
+    }
+
+    .button-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    /* Buttons */
+    button {
+      font: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      min-block-size: 2.75rem;
+      padding-inline: 1rem;
+      padding-block: 0.5rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background-color: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      white-space: nowrap;
+      transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out), color 140ms var(--ease-out), transform 100ms var(--ease-out);
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    button:hover:not(:disabled) {
+      background-color: var(--surface-muted);
+      border-color: var(--text);
+    }
+
+    button.primary {
+      background-color: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      padding-inline: 1.25rem;
+    }
+
+    button.primary:hover:not(:disabled) {
+      background-color: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    button.ghost {
+      border-color: transparent;
+      background-color: transparent;
+      color: var(--text-secondary);
+      padding-inline: 0.65rem;
+    }
+
+    button.ghost:hover:not(:disabled) {
+      background-color: var(--surface-muted);
+      border-color: transparent;
+      color: var(--text);
+    }
+
+    button.icon-btn {
+      min-inline-size: 2.5rem;
+      min-block-size: 2.5rem;
+      padding: 0;
+      border-color: var(--border);
+    }
+
+    button.compact {
+      min-block-size: 2.25rem;
+      padding-inline: 0.75rem;
+      font-size: 0.8125rem;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-spinner {
+      inline-size: 0.9rem;
+      block-size: 0.9rem;
+      border: 2px solid currentColor;
+      border-inline-end-color: transparent;
+      border-radius: 50%;
+      animation: spin 700ms linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* Example starters */
+    .examples-block {
+      margin-block-start: var(--space-4);
+    }
+
+    .examples-label {
+      margin: 0 0 var(--space-2);
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-tertiary);
+    }
+
+    .example-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+    }
+
+    .chip-btn {
+      min-block-size: 2.15rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background-color: var(--surface-muted);
+      color: var(--text-secondary);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      text-align: start;
+      white-space: normal;
+      line-height: 1.3;
+    }
+
+    .chip-btn:hover:not(:disabled) {
+      background-color: var(--accent-subtle);
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    /* Banners */
+    .banner {
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1rem;
+      border: 1px solid var(--border);
+      display: flex;
+      gap: 0.65rem;
+      align-items: flex-start;
+      font-size: 0.875rem;
+      line-height: 1.45;
+    }
+
+    .banner svg {
+      flex-shrink: 0;
+      margin-block-start: 0.1rem;
+    }
+
+    .banner.error {
+      background-color: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger-text);
+    }
+
+    .banner.info {
+      background-color: var(--info-bg);
+      border-color: var(--info-border);
+      color: var(--info-text);
+    }
+
+    /* Empty output state */
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-3);
+      padding-block: var(--space-6);
+      color: var(--text-secondary);
+    }
+
+    .empty-icon {
+      inline-size: 2.5rem;
+      block-size: 2.5rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background-color: var(--surface-muted);
+      color: var(--text-secondary);
+      display: grid;
+      place-items: center;
+    }
+
+    .empty-state h2 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 650;
+      color: var(--text);
+    }
+
+    .empty-state p {
+      margin: 0;
+      font-size: 0.875rem;
+      max-inline-size: 46ch;
+    }
+
+    .empty-list {
+      margin: var(--space-1) 0 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+    }
+
+    .empty-list li {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .empty-list svg {
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    /* Loading skeleton */
+    .loading-panel {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+
+    .skeleton-line {
+      block-size: 0.85rem;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(
+        90deg,
+        var(--skeleton) 0%,
+        var(--skeleton-sheen) 50%,
+        var(--skeleton) 100%
+      );
+      background-size: 200% 100%;
+      animation: shimmer 1.5s ease-in-out infinite;
+    }
+
+    .skeleton-line.short {
+      inline-size: 42%;
+    }
+
+    .skeleton-line.medium {
+      inline-size: 76%;
+    }
+
+    .skeleton-box {
+      block-size: 10rem;
+      border-radius: var(--radius-md);
+      background: linear-gradient(
+        90deg,
+        var(--skeleton) 0%,
+        var(--skeleton-sheen) 50%,
+        var(--skeleton) 100%
+      );
+      background-size: 200% 100%;
+      animation: shimmer 1.5s ease-in-out infinite;
+    }
+
+    @keyframes shimmer {
+      from {
+        background-position: 200% 0;
+      }
+      to {
+        background-position: -200% 0;
+      }
+    }
+
+    /* Clarification panel */
+    .clarify-form {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+
+    .clarify-note {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+    }
+
+    /* Result panel */
+    .tag-list {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 var(--space-4);
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: var(--radius-pill);
+      background-color: var(--surface-muted);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .tag strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .prompt-output {
+      margin: 0;
+      padding: var(--space-4);
+      border-radius: var(--radius-md);
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      line-height: 1.65;
+      color: var(--text);
+    }
+
+    .slot-highlight {
+      background-color: var(--placeholder-bg);
+      color: var(--placeholder-text);
+      border-radius: 4px;
+      padding: 0.05rem 0.25rem;
+      font-weight: 600;
+    }
+
+    /* Placeholders collapsible/card */
+    .placeholders-block {
+      margin-block-start: var(--space-4);
+      padding: var(--space-4);
+      border-radius: var(--radius-md);
+      background-color: var(--surface-muted);
+      border: 1px solid var(--border);
+    }
+
+    .placeholder-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: var(--radius-pill);
+      font-size: 0.78rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      border: 1px solid var(--border);
+    }
+
+    .placeholder-status[data-state="warn"] {
+      background-color: var(--placeholder-bg);
+      color: var(--placeholder-text);
+      border-color: var(--placeholder-text);
+    }
+
+    .placeholder-status[data-state="ok"] {
+      background-color: var(--accent-subtle);
+      color: var(--info-text);
+      border-color: var(--accent);
+    }
+
+    .meta-note {
+      margin: -0.5rem 0 var(--space-4);
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+    }
+
+    .inline-notice {
+      margin: var(--space-3) 0 0;
+      padding: 0.55rem 0.75rem;
+      border-radius: var(--radius-sm);
+      background-color: var(--placeholder-bg);
+      color: var(--placeholder-text);
+      border: 1px solid var(--placeholder-text);
+      font-size: 0.8125rem;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .placeholders-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-2);
+      margin-block-end: var(--space-2);
+    }
+
+    .placeholders-header h3 {
+      margin: 0;
+      font-size: 0.875rem;
+      font-weight: 650;
+    }
+
+    .placeholders-grid {
+      margin-block-start: var(--space-3);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-3);
+    }
+
+    .placeholders-grid .field + .field {
+      margin-block-start: 0;
+    }
+
+    .placeholders-grid textarea {
+      min-block-size: 4.5rem;
+      background-color: var(--surface);
+    }
+
+    .placeholders-grid input[type="text"] {
+      background-color: var(--surface);
+    }
+
+    /* Assumptions */
+    .assumptions-block {
+      margin-block-start: var(--space-4);
+      padding-block-start: var(--space-4);
+      border-block-start: 1px solid var(--border);
+    }
+
+    .assumptions-block h3 {
+      margin: 0 0 var(--space-2);
+      font-size: 0.875rem;
+      font-weight: 650;
+      color: var(--text);
+    }
+
+    .assumptions-block ul {
+      margin: 0;
+      padding-inline-start: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+    }
+
+    .meta-line {
+      margin: var(--space-4) 0 0;
+      padding-block-start: var(--space-3);
+      border-block-start: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--text-tertiary);
+      font-family: var(--font-mono);
+      overflow-wrap: anywhere;
+    }
+
+    .passthrough-banner {
+      margin-block-end: var(--space-4);
+    }
+
+    /* Footer */
+    .site-footer {
+      border-block-start: 1px solid var(--border);
+      padding-block: var(--space-4);
+      padding-inline: var(--space-4);
+    }
+
+    .footer-inner {
+      max-inline-size: 50rem;
+      margin-inline: auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2) var(--space-4);
+      font-size: 0.8125rem;
+      color: var(--text-tertiary);
+    }
+
+    .footer-inner p {
+      margin: 0;
+    }
+
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    @media (pointer: coarse) {
+      button:not(.compact):not(.icon-btn):not(.chip-btn),
+      input[type="text"],
+      select {
+        min-block-size: 48px;
+      }
+      .icon-btn {
+        min-inline-size: 44px;
+        min-block-size: 44px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      .skeleton-line,
+      .skeleton-box {
+        animation: none;
+        background: var(--skeleton);
+      }
+    }
+
+    @media (forced-colors: active) {
+      .panel,
+      .banner,
+      .prompt-output,
+      .tag,
+      .status-pill,
+      .chip-btn {
+        border: 1px solid CanvasText;
+      }
+      button.primary {
+        border: 2px solid ButtonText;
+      }
+      .slot-highlight {
+        border: 1px dashed Highlight;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#query">Skip to prompt editor</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title" translate="no">Reframe</h1>
+          <p class="brand-subtitle">Turn a rough query into a clear, structured prompt without answering it.</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <span id="health-pill" class="status-pill" data-state="idle" title="Backend API status">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="health-label">Ready</span>
+        </span>
+        <button type="button" id="theme-toggle" class="icon-btn" aria-label="Toggle color theme" title="Toggle color theme">
+          <span class="icon-moon" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+          </span>
+          <span class="icon-sun" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+            </svg>
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="workspace">
+    <!-- Left pane: Input composer -->
+    <section class="pane" aria-labelledby="input-heading">
+      <div class="panel">
+        <div class="panel-header">
+          <h2 id="input-heading" class="panel-title">Draft Query</h2>
+          <span id="char-count" class="char-count" aria-live="off">0 / 4,000</span>
+        </div>
+
+        <form id="improve-form" novalidate>
+          <div class="field">
+            <label for="query">Your rough query</label>
+            <p id="query-hint" class="hint">Simple lookups pass through as is. High-ambiguity queries ask up to 3 clarifying questions; clearer queries with missing details generate editable [placeholder] fields you can fill optionally.</p>
+            <textarea
+              id="query"
+              name="query"
+              maxlength="4000"
+              autocomplete="off"
+              aria-describedby="query-hint"
+              placeholder="e.g. make my Python script faster without breaking output…"
+              required
+            ></textarea>
+            <div class="query-footer">
+              <span class="kbd-hint">
+                <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (or <kbd>⌘</kbd>+<kbd>Enter</kbd>) to improve
+              </span>
+              <button type="button" id="clear-query-btn" class="ghost compact" hidden>Clear</button>
+            </div>
+          </div>
+
+          <div class="controls-row">
+            <div class="field mode-group">
+              <label for="mode">Mode</label>
+              <select id="mode" name="mode">
+                <option value="default">Default</option>
+                <option value="concise">Concise</option>
+                <option value="detailed">Detailed</option>
+                <option value="coding">Coding</option>
+                <option value="research">Research</option>
+              </select>
+            </div>
+            <div class="button-group">
+              <button type="button" id="restore-btn" hidden>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 7v6h6"/>
+                  <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>
+                </svg>
+                Restore original
+              </button>
+              <button type="submit" id="improve-btn" class="primary">
+                <span id="improve-btn-spinner" class="btn-spinner" hidden aria-hidden="true"></span>
+                <span id="improve-btn-label">Improve Prompt</span>
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <div class="examples-block">
+          <p class="examples-label">Try an example</p>
+          <div class="example-chips">
+            <button type="button" class="chip-btn" data-example="write about climate change" data-mode="default">
+              Write about climate change
+            </button>
+            <button type="button" class="chip-btn" data-example="make my python code faster" data-mode="coding">
+              Make my Python code faster
+            </button>
+            <button type="button" class="chip-btn" data-example="What is the capital of France?" data-mode="default">
+              Capital of France (passthrough)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="error-banner" class="banner error" role="alert" hidden>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+          <line x1="12" y1="9" x2="12" y2="13"/>
+          <line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+        <span id="error-text"></span>
+      </div>
+    </section>
+
+    <!-- Empty / output / clarification / loading -->
+    <section class="pane" aria-label="Prompt output">
+      <!-- Empty state (hidden in centered single-column flow) -->
+      <div id="empty-panel" class="panel empty-state" hidden>
+        <div class="empty-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="8" y1="13" x2="16" y2="13"/>
+            <line x1="8" y1="17" x2="13" y2="17"/>
+          </svg>
+        </div>
+        <h2>Your improved prompt will appear here</h2>
+        <p>Reframe analyzes intent, asks clarifying questions only when needed, and writes a faithful prompt with explicit placeholders instead of guessing.</p>
+        <ul class="empty-list">
+          <li>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="20 6 9 17 4 12"/>
+            </svg>
+            Never answers your query directly
+          </li>
+          <li>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="20 6 9 17 4 12"/>
+            </svg>
+            Marks missing details as <code translate="no">[placeholders]</code> you can fill inline
+          </li>
+          <li>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="20 6 9 17 4 12"/>
+            </svg>
+            Leaves already-clear factual queries untouched
+          </li>
+        </ul>
+      </div>
+
+      <!-- Loading skeleton -->
+      <div id="loading-panel" class="panel loading-panel" role="status" aria-busy="true" aria-label="Improving prompt" hidden>
+        <div class="skeleton-line short"></div>
+        <div class="skeleton-box"></div>
+        <div class="skeleton-line medium"></div>
+        <p class="hint">Improving your prompt… Free-tier API rate limits (or a cold start) may take a moment.</p>
+      </div>
+
+      <!-- Clarification panel -->
+      <div id="clarify-panel" class="panel" hidden aria-labelledby="clarify-heading">
+        <form id="clarify-form" class="clarify-form" novalidate>
+          <div class="panel-header">
+            <h2 id="clarify-heading" class="panel-title">A Few Quick Questions</h2>
+          </div>
+          <p class="clarify-note">Your request could mean a few different things. Answer any that help, then continue.</p>
+          <div id="questions-container"></div>
+          <div class="button-group">
+            <button type="submit" id="continue-btn" class="primary">
+              <span id="continue-btn-spinner" class="btn-spinner" hidden aria-hidden="true"></span>
+              <span id="continue-btn-label">Generate Prompt</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Result panel -->
+      <div id="result-panel" class="panel" hidden aria-labelledby="result-heading">
+        <div class="panel-header">
+          <h2 id="result-heading" class="panel-title">Improved Prompt</h2>
+          <div class="button-group">
+            <button type="button" id="use-prompt-btn" class="compact">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="17 1 21 5 17 9"/>
+                <path d="M3 11V9a4 4 0 0 1 4-4h14"/>
+                <polyline points="7 23 3 19 7 15"/>
+                <path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+              </svg>
+              Use this prompt
+            </button>
+            <button type="button" id="copy-btn" class="primary compact">
+              <svg id="copy-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+              <span id="copy-label">Copy</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="passthrough-note" class="banner info passthrough-banner" hidden>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="16" x2="12" y2="12"/>
+            <line x1="12" y1="8" x2="12.01" y2="8"/>
+          </svg>
+          <span>Your query was already clear, so it was left as is.</span>
+        </div>
+
+        <ul id="analysis-tags" class="tag-list" aria-label="Query analysis" hidden></ul>
+        <p id="mode-mismatch-note" class="meta-note" hidden></p>
+
+        <pre id="improved-output" class="prompt-output"></pre>
+
+        <p id="unresolved-warning" class="inline-notice" role="status" aria-live="polite" hidden></p>
+
+        <div id="placeholders-block" class="placeholders-block" hidden>
+          <div class="placeholders-header">
+            <h3>Fill placeholders (optional)</h3>
+            <div class="button-group">
+              <span id="placeholder-status" class="placeholder-status" data-state="warn" aria-live="polite"></span>
+              <button type="button" id="clear-placeholders-btn" class="ghost compact">Clear fields</button>
+            </div>
+          </div>
+          <p class="hint">Leave any field blank to keep its [placeholder] in the prompt, or fill it to replace it directly before copying.</p>
+          <div id="placeholders-container" class="placeholders-grid"></div>
+        </div>
+
+        <div id="assumptions-block" class="assumptions-block" hidden>
+          <h3>Assumptions made</h3>
+          <ul id="assumptions-list"></ul>
+        </div>
+
+        <p id="meta-line" class="meta-line" translate="no" hidden></p>
+      </div>
+    </section>
+
+    <div id="live-announcer" class="visually-hidden" aria-live="polite"></div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p>Avoid pasting sensitive or private data — free-tier LLM providers may retain prompts.</p>
+      <p id="footer-version" translate="no">Reframe</p>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const API_BASE = String(window.REFRAME_API_BASE || "").replace(/\/+$/, "");
+      const numberFmt = new Intl.NumberFormat();
+
+      const themeMeta = document.querySelector('meta[name="color-scheme"]');
+      const themeToggle = document.getElementById("theme-toggle");
+
+      const healthPill = document.getElementById("health-pill");
+      const healthLabel = document.getElementById("health-label");
+      const footerVersion = document.getElementById("footer-version");
+
+      const form = document.getElementById("improve-form");
+      const queryEl = document.getElementById("query");
+      const modeEl = document.getElementById("mode");
+      const charCountEl = document.getElementById("char-count");
+      const clearQueryBtn = document.getElementById("clear-query-btn");
+      const improveBtn = document.getElementById("improve-btn");
+      const improveBtnSpinner = document.getElementById("improve-btn-spinner");
+      const improveBtnLabel = document.getElementById("improve-btn-label");
+      const restoreBtn = document.getElementById("restore-btn");
+
+      const errorBanner = document.getElementById("error-banner");
+      const errorText = document.getElementById("error-text");
+
+      const emptyPanel = document.getElementById("empty-panel");
+      const loadingPanel = document.getElementById("loading-panel");
+
+      const clarifyPanel = document.getElementById("clarify-panel");
+      const clarifyForm = document.getElementById("clarify-form");
+      const questionsContainer = document.getElementById("questions-container");
+      const continueBtn = document.getElementById("continue-btn");
+      const continueBtnSpinner = document.getElementById("continue-btn-spinner");
+      const continueBtnLabel = document.getElementById("continue-btn-label");
+
+      const resultPanel = document.getElementById("result-panel");
+      const passthroughNote = document.getElementById("passthrough-note");
+      const analysisTags = document.getElementById("analysis-tags");
+      const modeMismatchNote = document.getElementById("mode-mismatch-note");
+      const improvedOutput = document.getElementById("improved-output");
+      const unresolvedWarning = document.getElementById("unresolved-warning");
+      const placeholdersBlock = document.getElementById("placeholders-block");
+      const placeholderStatus = document.getElementById("placeholder-status");
+      const placeholdersContainer = document.getElementById("placeholders-container");
+      const clearPlaceholdersBtn = document.getElementById("clear-placeholders-btn");
+      const assumptionsBlock = document.getElementById("assumptions-block");
+      const assumptionsList = document.getElementById("assumptions-list");
+      const metaLine = document.getElementById("meta-line");
+      const usePromptBtn = document.getElementById("use-prompt-btn");
+      const copyBtn = document.getElementById("copy-btn");
+      const copyLabel = document.getElementById("copy-label");
+      const announcer = document.getElementById("live-announcer");
+
+      let backupOriginalQuery = null;
+      let pendingClarifyQuery = null;
+      let pendingQuestions = [];
+      let rawImprovedPrompt = "";
+      let placeholderInputs = [];
+      let lastUsedMode = "default";
+      let copyResetTimer = null;
+
+      function apiUrl(path) {
+        return `${API_BASE}${path}`;
+      }
+
+      /* Theme toggle: 2-state override over system preference */
+      function getSystemScheme() {
+        return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+
+      function getRenderedScheme() {
+        const current = themeMeta.content;
+        return current === "light" || current === "dark" ? current : getSystemScheme();
+      }
+
+      function applyStoredScheme(value) {
+        themeMeta.content = value === "light" || value === "dark" ? value : "light dark";
+      }
+
+      themeToggle.addEventListener("click", () => {
+        const systemScheme = getSystemScheme();
+        const target = getRenderedScheme() === "dark" ? "light" : "dark";
+        try {
+          if (target === systemScheme) {
+            localStorage.removeItem("color-scheme");
+            applyStoredScheme(null);
+          } else {
+            localStorage.setItem("color-scheme", target);
+            applyStoredScheme(target);
+          }
+        } catch {
+          applyStoredScheme(target === systemScheme ? null : target);
+        }
+        announce(`Switched to ${target} theme.`);
+      });
+
+      window.addEventListener("storage", (e) => {
+        if (e.key === "color-scheme") {
+          applyStoredScheme(e.newValue);
+        }
+      });
+
+      function announce(msg) {
+        announcer.textContent = "";
+        window.setTimeout(() => {
+          announcer.textContent = msg;
+        }, 30);
+      }
+
+      function updateCharCount() {
+        const len = queryEl.value.length;
+        charCountEl.textContent = `${numberFmt.format(len)} / ${numberFmt.format(4000)}`;
+        clearQueryBtn.hidden = len === 0;
+      }
+
+      function setError(message) {
+        if (!message) {
+          errorBanner.hidden = true;
+          errorText.textContent = "";
+          return;
+        }
+        errorText.textContent = message;
+        errorBanner.hidden = false;
+      }
+
+      function setLoading(isLoading) {
+        loadingPanel.hidden = !isLoading;
+        if (isLoading) {
+          emptyPanel.hidden = true;
+        }
+        improveBtn.disabled = isLoading;
+        improveBtnSpinner.hidden = !isLoading;
+        improveBtnLabel.textContent = isLoading ? "Improving…" : "Improve Prompt";
+        continueBtn.disabled = isLoading;
+        continueBtnSpinner.hidden = !isLoading;
+        continueBtnLabel.textContent = isLoading ? "Generating…" : "Generate Prompt";
+      }
+
+      function syncRestoreButton() {
+        restoreBtn.hidden =
+          backupOriginalQuery === null || queryEl.value === backupOriginalQuery;
+      }
+
+      function hideResults() {
+        resultPanel.hidden = true;
+        clarifyPanel.hidden = true;
+        passthroughNote.hidden = true;
+        analysisTags.hidden = true;
+        modeMismatchNote.hidden = true;
+        modeMismatchNote.textContent = "";
+        unresolvedWarning.hidden = true;
+        unresolvedWarning.textContent = "";
+        placeholdersBlock.hidden = true;
+        placeholdersContainer.textContent = "";
+        placeholderInputs = [];
+        rawImprovedPrompt = "";
+        assumptionsBlock.hidden = true;
+        metaLine.hidden = true;
+      }
+
+      function countUnfilledPlaceholders() {
+        let unfilled = 0;
+        for (const item of placeholderInputs) {
+          if (!item.input.value.trim()) unfilled += 1;
+        }
+        return unfilled;
+      }
+
+      function syncPlaceholderStatus() {
+        const total = placeholderInputs.length;
+        if (total === 0) {
+          placeholderStatus.textContent = "";
+          unresolvedWarning.hidden = true;
+          unresolvedWarning.textContent = "";
+          return;
+        }
+        const unfilled = countUnfilledPlaceholders();
+        if (unfilled > 0) {
+          placeholderStatus.dataset.state = "warn";
+          placeholderStatus.textContent = `${unfilled} of ${total} unfilled`;
+        } else {
+          placeholderStatus.dataset.state = "ok";
+          placeholderStatus.textContent = `All ${total} filled`;
+          unresolvedWarning.hidden = true;
+          unresolvedWarning.textContent = "";
+        }
+      }
+
+      function getResolvedPromptText() {
+        let rendered = rawImprovedPrompt;
+        for (const item of placeholderInputs) {
+          const val = item.input.value.trim();
+          if (val) {
+            rendered = rendered.split(item.token).join(val);
+          }
+        }
+        return rendered;
+      }
+
+      function renderHighlightedPrompt(text) {
+        improvedOutput.textContent = "";
+        const tokenPattern = /(\[[^\]\r\n]{2,80}\])/g;
+        const parts = text.split(tokenPattern);
+        for (const part of parts) {
+          if (!part) continue;
+          if (/^\[[^\]\r\n]{2,80}\]$/.test(part) && !/^\[\d+\]$/.test(part)) {
+            const mark = document.createElement("mark");
+            mark.className = "slot-highlight";
+            mark.textContent = part;
+            improvedOutput.appendChild(mark);
+          } else {
+            improvedOutput.appendChild(document.createTextNode(part));
+          }
+        }
+      }
+
+      function applyPlaceholderValues() {
+        renderHighlightedPrompt(getResolvedPromptText());
+        syncPlaceholderStatus();
+      }
+
+      function renderPlaceholders(promptText) {
+        placeholdersContainer.textContent = "";
+        placeholderInputs = [];
+        const matches = promptText.match(/\[[^\]\r\n]{2,80}\]/g) || [];
+        const seen = new Set();
+        const tokens = [];
+        for (const token of matches) {
+          const inner = token.slice(1, -1).trim();
+          if (!inner || /^\d+$/.test(inner) || seen.has(token)) continue;
+          seen.add(token);
+          tokens.push(token);
+        }
+        if (tokens.length === 0) {
+          placeholdersBlock.hidden = true;
+          return;
+        }
+        tokens.forEach((token, idx) => {
+          const wrapper = document.createElement("div");
+          wrapper.className = "field";
+
+          const inputId = `placeholder-fill-${idx}`;
+          const label = document.createElement("label");
+          label.setAttribute("for", inputId);
+          label.textContent = token.slice(1, -1);
+
+          const isMultiline = /\b(code|snippet|text|data|passage)\b/i.test(token);
+          const isUrl = /\b(url|link|website)\b/i.test(token) && !/\b(code|repo|repository)\b/i.test(token);
+          const input = document.createElement(isMultiline ? "textarea" : "input");
+          if (!isMultiline) {
+            input.type = isUrl ? "url" : "text";
+          }
+          input.id = inputId;
+          input.name = inputId;
+          input.autocomplete = "off";
+          input.placeholder = `Enter ${token.slice(1, -1).toLowerCase()}…`;
+          input.addEventListener("input", applyPlaceholderValues);
+
+          wrapper.appendChild(label);
+          wrapper.appendChild(input);
+          placeholdersContainer.appendChild(wrapper);
+          placeholderInputs.push({ token, input });
+        });
+        syncPlaceholderStatus();
+        placeholdersBlock.hidden = false;
+      }
+
+      function renderTags(analysis, selectedMode) {
+        analysisTags.textContent = "";
+        modeMismatchNote.hidden = true;
+        modeMismatchNote.textContent = "";
+        if (!analysis) {
+          analysisTags.hidden = true;
+          return;
+        }
+        const complexityTip =
+          analysis.complexity === "simple"
+            ? "Simple queries pass through unchanged without Stage 2."
+            : "Complex queries are expanded into a structured prompt.";
+        const ambiguityTip =
+          analysis.ambiguity === "high"
+            ? "High ambiguity triggers up to 3 clarifying questions before building."
+            : "Medium/low ambiguity builds the prompt directly using editable [placeholders] where needed.";
+        const pairs = [
+          ["Mode", selectedMode, "The mode you selected to shape the generated prompt style and depth."],
+          ["Detected task", analysis.task_type, "The core action Stage 1 detected from your query."],
+          ["Complexity", analysis.complexity, complexityTip],
+          ["Ambiguity", analysis.ambiguity, ambiguityTip],
+        ];
+        for (const [key, value, tip] of pairs) {
+          const li = document.createElement("li");
+          li.className = "tag";
+          li.title = tip;
+          const strong = document.createElement("strong");
+          strong.textContent = `${key}:`;
+          li.appendChild(strong);
+          li.appendChild(document.createTextNode(` ${value}`));
+          analysisTags.appendChild(li);
+        }
+        if (
+          (selectedMode === "coding" && analysis.task_type !== "coding") ||
+          (selectedMode === "research" && analysis.task_type !== "research")
+        ) {
+          modeMismatchNote.textContent = `Mode "${selectedMode}" controls how the prompt is framed; detected task "${analysis.task_type}" reflects your query’s core action.`;
+          modeMismatchNote.hidden = false;
+        }
+        analysisTags.hidden = false;
+      }
+
+      function renderAssumptions(assumptions) {
+        assumptionsList.textContent = "";
+        if (!Array.isArray(assumptions) || assumptions.length === 0) {
+          assumptionsBlock.hidden = true;
+          return;
+        }
+        for (const item of assumptions) {
+          const li = document.createElement("li");
+          li.textContent = item;
+          assumptionsList.appendChild(li);
+        }
+        assumptionsBlock.hidden = false;
+      }
+
+      function renderClarification(query, questions) {
+        pendingClarifyQuery = query;
+        pendingQuestions = questions;
+        questionsContainer.textContent = "";
+
+        questions.forEach((qText, idx) => {
+          const wrapper = document.createElement("div");
+          wrapper.className = "field";
+
+          const inputId = `clarify-answer-${idx}`;
+          const label = document.createElement("label");
+          label.setAttribute("for", inputId);
+          label.textContent = qText;
+
+          const input = document.createElement("input");
+          input.type = "text";
+          input.id = inputId;
+          input.name = inputId;
+          input.autocomplete = "off";
+          input.placeholder = "Optional answer…";
+
+          wrapper.appendChild(label);
+          wrapper.appendChild(input);
+          questionsContainer.appendChild(wrapper);
+        });
+
+        emptyPanel.hidden = true;
+        clarifyPanel.hidden = false;
+        resultPanel.hidden = true;
+        const firstInput = questionsContainer.querySelector("input");
+        if (firstInput) firstInput.focus();
+      }
+
+      function formatErrorMessage(status, data) {
+        if (status === 400) {
+          return "Enter a query before clicking Improve Prompt.";
+        }
+        if (status === 413) {
+          return "Your query is over 4,000 characters. Shorten it and try again.";
+        }
+        if (status === 429) {
+          const wait = data && data.retry_after_seconds ? ` Wait about ${data.retry_after_seconds} seconds.` : "";
+          return `You are sending requests too quickly.${wait}`;
+        }
+        if (status === 503) {
+          const wait = data && data.retry_after_seconds
+            ? ` Wait about ${data.retry_after_seconds} seconds and try again.`
+            : " Wait a minute and try again.";
+          return `All AI providers are temporarily busy or out of daily quota.${wait}`;
+        }
+        if (data && typeof data.detail === "string" && data.detail.trim()) {
+          return data.detail;
+        }
+        return "Something went wrong while improving your prompt. Try again.";
+      }
+
+      async function checkHealth() {
+        try {
+          const res = await fetch(apiUrl("/health"));
+          if (!res.ok) throw new Error("not ok");
+          const data = await res.json();
+          healthPill.dataset.state = "ok";
+          healthLabel.textContent = "API Online";
+          if (data && data.prompt_version) {
+            footerVersion.textContent = `Reframe · prompt ${data.prompt_version}`;
+          }
+        } catch {
+          healthPill.dataset.state = "error";
+          healthLabel.textContent = "API Offline";
+        }
+      }
+
+      async function sendImprove(query, answers = null) {
+        setError("");
+        hideResults();
+        setLoading(true);
+
+        try {
+          lastUsedMode = modeEl.value;
+          const payload = {
+            query,
+            mode: lastUsedMode,
+          };
+          if (answers !== null) {
+            payload.answers = answers;
+          }
+
+          const response = await fetch(apiUrl("/improve"), {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+
+          let data = null;
+          try {
+            data = await response.json();
+          } catch {
+            data = null;
+          }
+
+          if (!response.ok) {
+            setError(formatErrorMessage(response.status, data));
+            return;
+          }
+
+          if (data.status === "needs_clarification") {
+            backupOriginalQuery = query;
+            syncRestoreButton();
+            renderClarification(query, data.questions || []);
+            announce("Clarifying questions are ready.");
+            return;
+          }
+
+          backupOriginalQuery = query;
+          syncRestoreButton();
+          rawImprovedPrompt = data.improved_prompt || "";
+
+          if (data.status === "passthrough") {
+            passthroughNote.hidden = false;
+            renderTags(null, lastUsedMode);
+            renderPlaceholders("");
+            improvedOutput.textContent = rawImprovedPrompt;
+            renderAssumptions([]);
+            metaLine.hidden = true;
+            announce("Query passed through unchanged.");
+          } else {
+            passthroughNote.hidden = true;
+            renderTags(data.analysis, lastUsedMode);
+            renderPlaceholders(rawImprovedPrompt);
+            renderHighlightedPrompt(rawImprovedPrompt);
+            renderAssumptions(data.assumptions);
+            if (data.meta) {
+              const cacheLabel = data.meta.cached ? "cached" : "live";
+              metaLine.textContent = `${data.meta.provider} (${data.meta.model}) · ${cacheLabel} · prompt ${data.meta.prompt_version}`;
+              metaLine.hidden = false;
+            }
+            announce("Improved prompt is ready.");
+          }
+
+          copyLabel.textContent = "Copy";
+          emptyPanel.hidden = true;
+          resultPanel.hidden = false;
+        } catch {
+          setError("Could not reach the backend server. If hosted on Render free tier, it may be waking up — wait 30 seconds and try again.");
+        } finally {
+          setLoading(false);
+        }
+      }
+
+      document.querySelectorAll(".chip-btn[data-example]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          queryEl.value = btn.dataset.example || "";
+          if (btn.dataset.mode) {
+            modeEl.value = btn.dataset.mode;
+          }
+          updateCharCount();
+          setError("");
+          queryEl.focus();
+        });
+      });
+
+      clearQueryBtn.addEventListener("click", () => {
+        queryEl.value = "";
+        updateCharCount();
+        setError("");
+        backupOriginalQuery = null;
+        syncRestoreButton();
+        queryEl.focus();
+      });
+
+      queryEl.addEventListener("input", () => {
+        updateCharCount();
+        setError("");
+        // Editing the query after an improvement retires the saved original backup.
+        if (backupOriginalQuery !== null) {
+          backupOriginalQuery = null;
+          syncRestoreButton();
+        }
+      });
+
+      queryEl.addEventListener("keydown", (e) => {
+        if (e.isComposing) return;
+        if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+          e.preventDefault();
+          form.requestSubmit();
+        }
+      });
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const raw = queryEl.value;
+        if (!raw.trim()) {
+          setError("Enter a query before clicking Improve Prompt.");
+          queryEl.focus();
+          return;
+        }
+        if (raw.length > 4000) {
+          setError("Your query is over 4,000 characters. Shorten it and try again.");
+          queryEl.focus();
+          return;
+        }
+        sendImprove(raw);
+      });
+
+      clarifyForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (!pendingClarifyQuery) return;
+        const lines = [];
+        pendingQuestions.forEach((qText, idx) => {
+          const input = document.getElementById(`clarify-answer-${idx}`);
+          const ans = input ? input.value.trim() : "";
+          if (ans) {
+            lines.push(`Q: ${qText}\nA: ${ans}`);
+          }
+        });
+        const combined = lines.length > 0 ? lines.join("\n\n") : "No extra preferences; use reasonable assumptions.";
+        sendImprove(pendingClarifyQuery, combined);
+      });
+
+      clearPlaceholdersBtn.addEventListener("click", () => {
+        for (const item of placeholderInputs) {
+          item.input.value = "";
+        }
+        applyPlaceholderValues();
+        announce("Placeholder fields cleared.");
+      });
+
+      usePromptBtn.addEventListener("click", () => {
+        const text = getResolvedPromptText();
+        if (!text) return;
+        const unfilled = countUnfilledPlaceholders();
+        queryEl.value = text;
+        updateCharCount();
+        setError("");
+        syncRestoreButton();
+        queryEl.focus();
+        if (unfilled > 0) {
+          unresolvedWarning.textContent = `Loaded into editor with ${unfilled} unfilled placeholder${unfilled === 1 ? "" : "s"}. Fill them before sending to an AI assistant.`;
+          unresolvedWarning.hidden = false;
+          announce(`Improved prompt loaded with ${unfilled} unfilled placeholders.`);
+        } else {
+          unresolvedWarning.hidden = true;
+          announce("Improved prompt loaded into query box.");
+        }
+      });
+
+      restoreBtn.addEventListener("click", () => {
+        if (backupOriginalQuery === null) return;
+        queryEl.value = backupOriginalQuery;
+        updateCharCount();
+        setError("");
+        syncRestoreButton();
+        queryEl.focus();
+        announce("Original query restored.");
+      });
+
+      copyBtn.addEventListener("click", async () => {
+        const text = getResolvedPromptText();
+        if (!text) return;
+        let copied = false;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try {
+            await navigator.clipboard.writeText(text);
+            copied = true;
+          } catch {
+            copied = false;
+          }
+        }
+        if (!copied) {
+          const helper = document.createElement("textarea");
+          helper.value = text;
+          helper.setAttribute("readonly", "");
+          helper.className = "visually-hidden";
+          document.body.appendChild(helper);
+          helper.select();
+          copied = document.execCommand("copy");
+          helper.remove();
+        }
+
+        if (copied) {
+          const unfilled = countUnfilledPlaceholders();
+          copyLabel.textContent = "Copied!";
+          if (unfilled > 0) {
+            unresolvedWarning.textContent = `Copied with ${unfilled} unfilled placeholder${unfilled === 1 ? "" : "s"}. Fill them before sending to an AI assistant.`;
+            unresolvedWarning.hidden = false;
+            announce(`Improved prompt copied with ${unfilled} unfilled placeholders.`);
+          } else {
+            unresolvedWarning.hidden = true;
+            announce("Improved prompt copied to clipboard.");
+          }
+          if (copyResetTimer) window.clearTimeout(copyResetTimer);
+          copyResetTimer = window.setTimeout(() => {
+            copyLabel.textContent = "Copy";
+          }, 2000);
+        } else {
+          setError("Could not copy automatically. Select and copy the text manually.");
+        }
+      });
+
+      updateCharCount();
+      checkHealth();
+    })();
+  </script>
+</body>
+</html>

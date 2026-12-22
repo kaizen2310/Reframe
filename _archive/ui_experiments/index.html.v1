@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const saved = localStorage.getItem("color-scheme");
+      if (saved === "light" || saved === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch {}
+  </script>
+  <meta name="theme-color" content="#fafaf9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+  <meta name="description" content="Turn a rough query into a clear, structured prompt without answering it.">
+  <title>Reframe — Prompt Improver</title>
+  <script src="./config.js"></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&family=Source+Serif+4:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfcfd,#0f141c);--surface:light-dark(#fff,#161d28);
+--text:light-dark(#16202e,#e7ecf3);--muted:light-dark(#526071,#a9b4c4);
+--line:light-dark(#d5dbe3,#2b3545);--field:light-dark(#7b8798,#6c7a90);
+--accent:light-dark(#1f4fd1,#8fb0ff);--on-accent:light-dark(#fff,#0b1220);
+--note:light-dark(#8a5a00,#e5b567);--note-bg:light-dark(#fff6e0,#33280f);
+--danger:light-dark(#a11d1d,#ffb4b4);
+--ui:"Source Sans 3",system-ui,sans-serif;--prose:"Source Serif 4",Georgia,serif}
+:root:has(>head>meta[name=color-scheme][content=dark]){color-scheme:dark}
+:root:has(>head>meta[name=color-scheme][content=light]){color-scheme:light}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:1rem/1.5 var(--ui);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.wrap{max-width:76rem;margin:auto;padding:1rem}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.75rem;border-bottom:1px solid var(--line)}
+h1{font:600 1.6rem var(--prose);margin:0}
+h2{font-size:1.05rem;margin:0}h3{font-size:.95rem;margin:0 0 .5rem}
+p{margin:.25rem 0}
+main{display:grid;grid-template-columns:minmax(0,1fr);gap:2rem;padding-block:1.5rem}
+@media(min-width:60rem){main{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+.out{border-left:1px solid var(--line);padding-left:2rem}}
+.row,.panel-header,.button-group,.placeholders-header,.example-chips{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:space-between}
+.button-group,.example-chips{justify-content:flex-start}
+.panel-header{margin-bottom:1rem}
+.field{display:flex;flex-direction:column;gap:.35rem;margin-bottom:1rem}
+label{font-weight:600}
+.hint,.meta-note,.meta-line,.char-count,footer{color:var(--muted);font-size:.875rem}
+input,textarea,select,button{font:inherit;color:inherit;border:1px solid var(--field);border-radius:6px;background:var(--surface);padding:.55rem .75rem;min-height:2.75rem}
+input,textarea{width:100%}
+#query{min-height:14rem;resize:vertical;font:1.0625rem/1.6 var(--prose)}
+button{cursor:pointer;font-weight:600}
+button:hover:not(:disabled){border-color:var(--accent)}
+button:disabled{opacity:.6;cursor:wait}
+.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.ghost,.chip-btn{border-color:var(--line)}
+.chip-btn{font-weight:400;font-size:.9rem}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.examples-block{margin-top:1.5rem}
+.prompt-output{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:1.0625rem/1.7 var(--prose);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:1.25rem}
+.slot-highlight,.inline-notice{background:var(--note-bg);color:var(--note)}
+.inline-notice{padding:.5rem .75rem;border-radius:6px}
+#clarify-panel{border-left:3px solid var(--note);padding-left:1rem}
+.banner{padding:.75rem 1rem;border:1px solid var(--line);border-radius:6px;margin-block:1rem}
+.error{color:var(--danger);border-color:currentColor}
+.tag-list{display:flex;flex-wrap:wrap;gap:.25rem 1.25rem;padding:0;list-style:none;color:var(--muted);font-size:.875rem}
+.placeholders-block,.assumptions-block{border-top:1px solid var(--line);margin-top:1.5rem;padding-top:1rem}
+.btn-spinner{display:inline-block;width:.85em;height:.85em;margin-right:.4em;border:2px solid;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){.btn-spinner{animation:none}}
+.skip-link{position:absolute;left:-999px}.skip-link:focus{left:1rem;top:1rem;background:var(--surface)}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#query">Skip to your query</a>
+<div class="wrap">
+<header>
+ <div><h1 translate="no">Reframe</h1><p class="hint">Turns a rough query into a clear prompt. It does not answer it.</p></div>
+ <div class="row"><span id="health-pill" class="hint" data-state="idle"><span id="health-label">Connecting to server…</span></span>
+ <button type="button" id="theme-toggle" class="ghost">Light / dark</button></div>
+</header>
+<main>
+<section aria-label="Your query">
+ <form id="improve-form" novalidate>
+  <div class="field">
+   <div class="row"><label for="query">Your rough query</label><span id="char-count" class="char-count">0 / 4,000</span></div>
+   <textarea id="query" maxlength="4000" required placeholder="e.g. make my Python script faster without breaking output"></textarea>
+   <p class="hint">Don't paste private data. Free AI providers may keep it.</p>
+  </div>
+  <div class="field"><label for="mode">Style</label>
+   <select id="mode"><option value="default">Default</option><option value="concise">Concise</option><option value="detailed">Detailed</option><option value="coding">Coding</option><option value="research">Research</option></select></div>
+  <div class="button-group">
+   <button type="submit" id="improve-btn" class="primary"><span id="improve-btn-spinner" class="btn-spinner" hidden></span><span id="improve-btn-label">Improve prompt</span></button>
+   <button type="button" id="restore-btn" hidden>Restore original</button>
+   <button type="button" id="clear-query-btn" class="ghost" hidden>Clear</button>
+  </div>
+  <p class="hint">Ctrl or ⌘ + Enter also works.</p>
+ </form>
+ <div id="error-banner" class="banner error" role="alert" hidden><span id="error-text"></span></div>
+ <div class="examples-block"><h3>Try an example</h3><div class="example-chips">
+  <button type="button" class="chip-btn" data-example="write about climate change" data-mode="default">Write about climate change</button>
+  <button type="button" class="chip-btn" data-example="make my python code faster" data-mode="coding">Make my Python code faster</button>
+  <button type="button" class="chip-btn" data-example="What is the capital of France?" data-mode="default">Capital of France</button>
+ </div></div>
+</section>
+<section class="out" aria-label="Result">
+ <div id="empty-panel"><h2>Your better prompt appears here</h2>
+  <p class="hint">Vague requests may get up to 3 questions first. Missing details become [placeholders] you can fill. Clear questions are left as they are.</p></div>
+ <div id="loading-panel" role="status" hidden><p>Rewriting your prompt…</p>
+  <p id="slow-note" class="hint" hidden>Still working. A sleeping server can take about a minute to wake.</p></div>
+ <div id="clarify-panel" hidden><form id="clarify-form" novalidate>
+  <h2>A few quick questions</h2><p class="hint">Answer any that help.</p>
+  <div id="questions-container"></div>
+  <button type="submit" id="continue-btn" class="primary"><span id="continue-btn-spinner" class="btn-spinner" hidden></span><span id="continue-btn-label">Generate Prompt</span></button>
+ </form></div>
+ <div id="result-panel" hidden>
+  <div class="panel-header"><h2>Better prompt</h2><div class="button-group">
+   <button type="button" id="use-prompt-btn">Use as query</button>
+   <button type="button" id="copy-btn" class="primary"><span id="copy-label">Copy</span></button></div></div>
+  <div id="passthrough-note" class="banner" hidden>Your query was already clear, so it was left as is.</div>
+  <pre id="improved-output" class="prompt-output"></pre>
+  <p id="unresolved-warning" class="inline-notice" role="status" hidden></p>
+  <div id="placeholders-block" class="placeholders-block" hidden>
+   <div class="placeholders-header"><h3>Fill in the blanks (optional)</h3><div class="button-group"><span id="placeholder-status" class="hint" aria-live="polite"></span><button type="button" id="clear-placeholders-btn" class="ghost">Clear fields</button></div></div>
+   <div id="placeholders-container"></div></div>
+  <div id="assumptions-block" class="assumptions-block" hidden><h3>Assumptions made</h3><ul id="assumptions-list"></ul></div>
+  <ul id="analysis-tags" class="tag-list" aria-label="Query analysis" hidden></ul>
+  <p id="mode-mismatch-note" class="meta-note" hidden></p>
+  <p id="meta-line" class="meta-line" hidden></p>
+ </div>
+</section>
+<div id="live-announcer" class="visually-hidden" aria-live="polite"></div>
+</main>
+<footer id="footer-version">Reframe</footer>
+</div>
+
+<script>
+    (() => {
+      const API_BASE = String(window.REFRAME_API_BASE || "").replace(/\/+$/, "");
+      const numberFmt = new Intl.NumberFormat();
+
+      const themeMeta = document.querySelector('meta[name="color-scheme"]');
+      const themeToggle = document.getElementById("theme-toggle");
+
+      const healthPill = document.getElementById("health-pill");
+      const healthLabel = document.getElementById("health-label");
+      const footerVersion = document.getElementById("footer-version");
+
+      const form = document.getElementById("improve-form");
+      const queryEl = document.getElementById("query");
+      const modeEl = document.getElementById("mode");
+      const charCountEl = document.getElementById("char-count");
+      const clearQueryBtn = document.getElementById("clear-query-btn");
+      const improveBtn = document.getElementById("improve-btn");
+      const improveBtnSpinner = document.getElementById("improve-btn-spinner");
+      const improveBtnLabel = document.getElementById("improve-btn-label");
+      const restoreBtn = document.getElementById("restore-btn");
+
+      const errorBanner = document.getElementById("error-banner");
+      const errorText = document.getElementById("error-text");
+
+      const emptyPanel = document.getElementById("empty-panel");
+      const loadingPanel = document.getElementById("loading-panel");
+
+      const clarifyPanel = document.getElementById("clarify-panel");
+      const clarifyForm = document.getElementById("clarify-form");
+      const questionsContainer = document.getElementById("questions-container");
+      const continueBtn = document.getElementById("continue-btn");
+      const continueBtnSpinner = document.getElementById("continue-btn-spinner");
+      const continueBtnLabel = document.getElementById("continue-btn-label");
+
+      const resultPanel = document.getElementById("result-panel");
+      const passthroughNote = document.getElementById("passthrough-note");
+      const analysisTags = document.getElementById("analysis-tags");
+      const modeMismatchNote = document.getElementById("mode-mismatch-note");
+      const improvedOutput = document.getElementById("improved-output");
+      const unresolvedWarning = document.getElementById("unresolved-warning");
+      const placeholdersBlock = document.getElementById("placeholders-block");
+      const placeholderStatus = document.getElementById("placeholder-status");
+      const placeholdersContainer = document.getElementById("placeholders-container");
+      const clearPlaceholdersBtn = document.getElementById("clear-placeholders-btn");
+      const assumptionsBlock = document.getElementById("assumptions-block");
+      const assumptionsList = document.getElementById("assumptions-list");
+      const metaLine = document.getElementById("meta-line");
+      const usePromptBtn = document.getElementById("use-prompt-btn");
+      const copyBtn = document.getElementById("copy-btn");
+      const copyLabel = document.getElementById("copy-label");
+      const announcer = document.getElementById("live-announcer");
+
+      let backupOriginalQuery = null;
+      let pendingClarifyQuery = null;
+      let pendingQuestions = [];
+      let rawImprovedPrompt = "";
+      let placeholderInputs = [];
+      let lastUsedMode = "default";
+      let copyResetTimer = null;
+
+      function apiUrl(path) {
+        return `${API_BASE}${path}`;
+      }
+
+      /* Theme toggle: 2-state override over system preference */
+      function getSystemScheme() {
+        return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+
+      function getRenderedScheme() {
+        const current = themeMeta.content;
+        return current === "light" || current === "dark" ? current : getSystemScheme();
+      }
+
+      function applyStoredScheme(value) {
+        themeMeta.content = value === "light" || value === "dark" ? value : "light dark";
+      }
+
+      themeToggle.addEventListener("click", () => {
+        const systemScheme = getSystemScheme();
+        const target = getRenderedScheme() === "dark" ? "light" : "dark";
+        try {
+          if (target === systemScheme) {
+            localStorage.removeItem("color-scheme");
+            applyStoredScheme(null);
+          } else {
+            localStorage.setItem("color-scheme", target);
+            applyStoredScheme(target);
+          }
+        } catch {
+          applyStoredScheme(target === systemScheme ? null : target);
+        }
+        announce(`Switched to ${target} theme.`);
+      });
+
+      window.addEventListener("storage", (e) => {
+        if (e.key === "color-scheme") {
+          applyStoredScheme(e.newValue);
+        }
+      });
+
+      function announce(msg) {
+        announcer.textContent = "";
+        window.setTimeout(() => {
+          announcer.textContent = msg;
+        }, 30);
+      }
+
+      function updateCharCount() {
+        const len = queryEl.value.length;
+        charCountEl.textContent = `${numberFmt.format(len)} / ${numberFmt.format(4000)}`;
+        clearQueryBtn.hidden = len === 0;
+      }
+
+      function setError(message) {
+        if (!message) {
+          errorBanner.hidden = true;
+          errorText.textContent = "";
+          return;
+        }
+        errorText.textContent = message;
+        errorBanner.hidden = false;
+      }
+
+      let busy = false;
+      let slowTimer = null;
+      function setLoading(isLoading) {
+        const slow = document.getElementById('slow-note');
+        clearTimeout(slowTimer);
+        slow.hidden = true;
+        if (isLoading) slowTimer = setTimeout(() => { slow.hidden = false; }, 6000);
+        loadingPanel.hidden = !isLoading;
+        if (isLoading) {
+          emptyPanel.hidden = true;
+        }
+        improveBtn.disabled = isLoading;
+        improveBtnSpinner.hidden = !isLoading;
+        improveBtnLabel.textContent = isLoading ? "Improving…" : "Improve prompt";
+        continueBtn.disabled = isLoading;
+        continueBtnSpinner.hidden = !isLoading;
+        continueBtnLabel.textContent = isLoading ? "Generating…" : "Generate Prompt";
+      }
+
+      function syncRestoreButton() {
+        restoreBtn.hidden =
+          backupOriginalQuery === null || queryEl.value === backupOriginalQuery;
+      }
+
+      function hideResults() {
+        resultPanel.hidden = true;
+        clarifyPanel.hidden = true;
+        passthroughNote.hidden = true;
+        analysisTags.hidden = true;
+        modeMismatchNote.hidden = true;
+        modeMismatchNote.textContent = "";
+        unresolvedWarning.hidden = true;
+        unresolvedWarning.textContent = "";
+        placeholdersBlock.hidden = true;
+        placeholdersContainer.textContent = "";
+        placeholderInputs = [];
+        rawImprovedPrompt = "";
+        assumptionsBlock.hidden = true;
+        metaLine.hidden = true;
+      }
+
+      function countUnfilledPlaceholders() {
+        let unfilled = 0;
+        for (const item of placeholderInputs) {
+          if (!item.input.value.trim()) unfilled += 1;
+        }
+        return unfilled;
+      }
+
+      function syncPlaceholderStatus() {
+        const total = placeholderInputs.length;
+        if (total === 0) {
+          placeholderStatus.textContent = "";
+          unresolvedWarning.hidden = true;
+          unresolvedWarning.textContent = "";
+          return;
+        }
+        const unfilled = countUnfilledPlaceholders();
+        if (unfilled > 0) {
+          placeholderStatus.dataset.state = "warn";
+          placeholderStatus.textContent = `${unfilled} of ${total} unfilled`;
+        } else {
+          placeholderStatus.dataset.state = "ok";
+          placeholderStatus.textContent = `All ${total} filled`;
+          unresolvedWarning.hidden = true;
+          unresolvedWarning.textContent = "";
+        }
+      }
+
+      function getResolvedPromptText() {
+        let rendered = rawImprovedPrompt;
+        for (const item of placeholderInputs) {
+          const val = item.input.value.trim();
+          if (val) {
+            rendered = rendered.split(item.token).join(val);
+          }
+        }
+        return rendered;
+      }
+
+      function renderHighlightedPrompt(text) {
+        improvedOutput.textContent = "";
+        const tokenPattern = /(\[[^\]\r\n]{2,80}\])/g;
+        const parts = text.split(tokenPattern);
+        for (const part of parts) {
+          if (!part) continue;
+          if (/^\[[^\]\r\n]{2,80}\]$/.test(part) && !/^\[\d+\]$/.test(part)) {
+            const mark = document.createElement("mark");
+            mark.className = "slot-highlight";
+            mark.textContent = part;
+            improvedOutput.appendChild(mark);
+          } else {
+            improvedOutput.appendChild(document.createTextNode(part));
+          }
+        }
+      }
+
+      function applyPlaceholderValues() {
+        renderHighlightedPrompt(getResolvedPromptText());
+        syncPlaceholderStatus();
+      }
+
+      function renderPlaceholders(promptText) {
+        placeholdersContainer.textContent = "";
+        placeholderInputs = [];
+        const matches = promptText.match(/\[[^\]\r\n]{2,80}\]/g) || [];
+        const seen = new Set();
+        const tokens = [];
+        for (const token of matches) {
+          const inner = token.slice(1, -1).trim();
+          if (!inner || /^\d+$/.test(inner) || seen.has(token)) continue;
+          seen.add(token);
+          tokens.push(token);
+        }
+        if (tokens.length === 0) {
+          placeholdersBlock.hidden = true;
+          return;
+        }
+        tokens.forEach((token, idx) => {
+          const wrapper = document.createElement("div");
+          wrapper.className = "field";
+
+          const inputId = `placeholder-fill-${idx}`;
+          const label = document.createElement("label");
+          label.setAttribute("for", inputId);
+          label.textContent = token.slice(1, -1);
+
+          const isMultiline = /\b(code|snippet|text|data|passage)\b/i.test(token);
+          const isUrl = /\b(url|link|website)\b/i.test(token) && !/\b(code|repo|repository)\b/i.test(token);
+          const input = document.createElement(isMultiline ? "textarea" : "input");
+          if (!isMultiline) {
+            input.type = isUrl ? "url" : "text";
+          }
+          input.id = inputId;
+          input.name = inputId;
+          input.autocomplete = "off";
+          input.placeholder = `Enter ${token.slice(1, -1).toLowerCase()}…`;
+          input.addEventListener("input", applyPlaceholderValues);
+
+          wrapper.appendChild(label);
+          wrapper.appendChild(input);
+          placeholdersContainer.appendChild(wrapper);
+          placeholderInputs.push({ token, input });
+        });
+        syncPlaceholderStatus();
+        placeholdersBlock.hidden = false;
+      }
+
+      function renderTags(analysis, selectedMode) {
+        analysisTags.textContent = "";
+        modeMismatchNote.hidden = true;
+        modeMismatchNote.textContent = "";
+        if (!analysis) {
+          analysisTags.hidden = true;
+          return;
+        }
+        const complexityTip =
+          analysis.complexity === "simple"
+            ? "Simple queries pass through unchanged without Stage 2."
+            : "Complex queries are expanded into a structured prompt.";
+        const ambiguityTip =
+          analysis.ambiguity === "high"
+            ? "High ambiguity triggers up to 3 clarifying questions before building."
+            : "Medium/low ambiguity builds the prompt directly using editable [placeholders] where needed.";
+        const pairs = [
+          ["Mode", selectedMode, "The mode you selected to shape the generated prompt style and depth."],
+          ["Detected task", analysis.task_type, "The core action Stage 1 detected from your query."],
+          ["Complexity", analysis.complexity, complexityTip],
+          ["Ambiguity", analysis.ambiguity, ambiguityTip],
+        ];
+        for (const [key, value, tip] of pairs) {
+          const li = document.createElement("li");
+          li.className = "tag";
+          li.title = tip;
+          const strong = document.createElement("strong");
+          strong.textContent = `${key}:`;
+          li.appendChild(strong);
+          li.appendChild(document.createTextNode(` ${value}`));
+          analysisTags.appendChild(li);
+        }
+        if (
+          (selectedMode === "coding" && analysis.task_type !== "coding") ||
+          (selectedMode === "research" && analysis.task_type !== "research")
+        ) {
+          modeMismatchNote.textContent = `Mode "${selectedMode}" controls how the prompt is framed; detected task "${analysis.task_type}" reflects your query’s core action.`;
+          modeMismatchNote.hidden = false;
+        }
+        analysisTags.hidden = false;
+      }
+
+      function renderAssumptions(assumptions) {
+        assumptionsList.textContent = "";
+        if (!Array.isArray(assumptions) || assumptions.length === 0) {
+          assumptionsBlock.hidden = true;
+          return;
+        }
+        for (const item of assumptions) {
+          const li = document.createElement("li");
+          li.textContent = item;
+          assumptionsList.appendChild(li);
+        }
+        assumptionsBlock.hidden = false;
+      }
+
+      function renderClarification(query, questions) {
+        pendingClarifyQuery = query;
+        pendingQuestions = questions;
+        questionsContainer.textContent = "";
+
+        questions.forEach((qText, idx) => {
+          const wrapper = document.createElement("div");
+          wrapper.className = "field";
+
+          const inputId = `clarify-answer-${idx}`;
+          const label = document.createElement("label");
+          label.setAttribute("for", inputId);
+          label.textContent = qText;
+
+          const input = document.createElement("input");
+          input.type = "text";
+          input.id = inputId;
+          input.name = inputId;
+          input.autocomplete = "off";
+          input.placeholder = "Optional answer…";
+
+          wrapper.appendChild(label);
+          wrapper.appendChild(input);
+          questionsContainer.appendChild(wrapper);
+        });
+
+        emptyPanel.hidden = true;
+        clarifyPanel.hidden = false;
+        resultPanel.hidden = true;
+        const firstInput = questionsContainer.querySelector("input");
+        if (firstInput) firstInput.focus();
+      }
+
+      function formatErrorMessage(status, data) {
+        if (status === 400) {
+          return "Enter a query before clicking Improve Prompt.";
+        }
+        if (status === 413) {
+          return "Your query is over 4,000 characters. Shorten it and try again.";
+        }
+        if (status === 429) {
+          const wait = data && data.retry_after_seconds ? ` Wait about ${data.retry_after_seconds} seconds.` : "";
+          return `You are sending requests too quickly.${wait}`;
+        }
+        if (status === 503) {
+          const wait = data && data.retry_after_seconds
+            ? ` Wait about ${data.retry_after_seconds} seconds and try again.`
+            : " Wait a minute and try again.";
+          return `All AI providers are temporarily busy or out of daily quota.${wait}`;
+        }
+        if (data && typeof data.detail === "string" && data.detail.trim()) {
+          return data.detail;
+        }
+        return "Something went wrong while improving your prompt. Try again.";
+      }
+
+      async function checkHealth() {
+        try {
+          const res = await fetch(apiUrl("/health"));
+          if (!res.ok) throw new Error("not ok");
+          const data = await res.json();
+          healthPill.dataset.state = "ok";
+          healthLabel.textContent = "API Online";
+          if (data && data.prompt_version) {
+            footerVersion.textContent = `Reframe · prompt ${data.prompt_version}`;
+          }
+        } catch {
+          healthPill.dataset.state = "error";
+          healthLabel.textContent = "API Offline";
+        }
+      }
+
+      async function sendImprove(query, answers = null) {
+        if (busy) return;
+        busy = true;
+        setError("");
+        hideResults();
+        setLoading(true);
+
+        try {
+          lastUsedMode = modeEl.value;
+          const payload = {
+            query,
+            mode: lastUsedMode,
+          };
+          if (answers !== null) {
+            payload.answers = answers;
+          }
+
+          const response = await fetch(apiUrl("/improve"), {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+            signal: AbortSignal.timeout(120000),
+          });
+
+          let data = null;
+          try {
+            data = await response.json();
+          } catch {
+            data = null;
+          }
+
+          if (!response.ok) {
+            setError(formatErrorMessage(response.status, data));
+            return;
+          }
+
+          if (data.status === "needs_clarification") {
+            backupOriginalQuery = query;
+            syncRestoreButton();
+            renderClarification(query, data.questions || []);
+            announce("Clarifying questions are ready.");
+            return;
+          }
+
+          backupOriginalQuery = query;
+          syncRestoreButton();
+          rawImprovedPrompt = data.improved_prompt || "";
+
+          if (data.status === "passthrough") {
+            passthroughNote.hidden = false;
+            renderTags(null, lastUsedMode);
+            renderPlaceholders("");
+            improvedOutput.textContent = rawImprovedPrompt;
+            renderAssumptions([]);
+            metaLine.hidden = true;
+            announce("Query passed through unchanged.");
+          } else {
+            passthroughNote.hidden = true;
+            renderTags(data.analysis, lastUsedMode);
+            renderPlaceholders(rawImprovedPrompt);
+            renderHighlightedPrompt(rawImprovedPrompt);
+            renderAssumptions(data.assumptions);
+            if (data.meta) {
+              const cacheLabel = data.meta.cached ? "cached" : "live";
+              metaLine.textContent = `${data.meta.provider} (${data.meta.model}) · ${cacheLabel} · prompt ${data.meta.prompt_version}`;
+              metaLine.hidden = false;
+            }
+            announce("Improved prompt is ready.");
+          }
+
+          copyLabel.textContent = "Copy";
+          emptyPanel.hidden = true;
+          resultPanel.hidden = false;
+        } catch {
+          setError("Could not reach the backend server. If hosted on Render free tier, it may be waking up — wait a minute and try again.");
+        } finally {
+          busy = false;
+          setLoading(false);
+          if (answers !== null && resultPanel.hidden) clarifyPanel.hidden = false;
+          emptyPanel.hidden = !(resultPanel.hidden && clarifyPanel.hidden);
+        }
+      }
+
+      document.querySelectorAll(".chip-btn[data-example]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          queryEl.value = btn.dataset.example || "";
+          if (btn.dataset.mode) {
+            modeEl.value = btn.dataset.mode;
+          }
+          updateCharCount();
+          setError("");
+          queryEl.focus();
+        });
+      });
+
+      clearQueryBtn.addEventListener("click", () => {
+        queryEl.value = "";
+        updateCharCount();
+        setError("");
+        backupOriginalQuery = null;
+        syncRestoreButton();
+        queryEl.focus();
+      });
+
+      queryEl.addEventListener("input", () => {
+        updateCharCount();
+        setError("");
+        // Editing the query after an improvement retires the saved original backup.
+        if (backupOriginalQuery !== null) {
+          backupOriginalQuery = null;
+          syncRestoreButton();
+        }
+      });
+
+      queryEl.addEventListener("keydown", (e) => {
+        if (e.isComposing) return;
+        if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+          e.preventDefault();
+          form.requestSubmit();
+        }
+      });
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const raw = queryEl.value;
+        if (!raw.trim()) {
+          setError("Enter a query before clicking Improve Prompt.");
+          queryEl.focus();
+          return;
+        }
+        if (raw.length > 4000) {
+          setError("Your query is over 4,000 characters. Shorten it and try again.");
+          queryEl.focus();
+          return;
+        }
+        sendImprove(raw);
+      });
+
+      clarifyForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (!pendingClarifyQuery) return;
+        const lines = [];
+        pendingQuestions.forEach((qText, idx) => {
+          const input = document.getElementById(`clarify-answer-${idx}`);
+          const ans = input ? input.value.trim() : "";
+          if (ans) {
+            lines.push(`Q: ${qText}\nA: ${ans}`);
+          }
+        });
+        const combined = lines.length > 0 ? lines.join("\n\n") : "No extra preferences; use reasonable assumptions.";
+        sendImprove(pendingClarifyQuery, combined);
+      });
+
+      clearPlaceholdersBtn.addEventListener("click", () => {
+        for (const item of placeholderInputs) {
+          item.input.value = "";
+        }
+        applyPlaceholderValues();
+        announce("Placeholder fields cleared.");
+      });
+
+      usePromptBtn.addEventListener("click", () => {
+        const text = getResolvedPromptText();
+        if (!text) return;
+        const unfilled = countUnfilledPlaceholders();
+        queryEl.value = text;
+        updateCharCount();
+        setError("");
+        syncRestoreButton();
+        queryEl.focus();
+        if (unfilled > 0) {
+          unresolvedWarning.textContent = `Loaded into editor with ${unfilled} unfilled placeholder${unfilled === 1 ? "" : "s"}. Fill them before sending to an AI assistant.`;
+          unresolvedWarning.hidden = false;
+          announce(`Improved prompt loaded with ${unfilled} unfilled placeholders.`);
+        } else {
+          unresolvedWarning.hidden = true;
+          announce("Improved prompt loaded into query box.");
+        }
+      });
+
+      restoreBtn.addEventListener("click", () => {
+        if (backupOriginalQuery === null) return;
+        queryEl.value = backupOriginalQuery;
+        updateCharCount();
+        setError("");
+        syncRestoreButton();
+        queryEl.focus();
+        announce("Original query restored.");
+      });
+
+      copyBtn.addEventListener("click", async () => {
+        const text = getResolvedPromptText();
+        if (!text) return;
+        let copied = false;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try {
+            await navigator.clipboard.writeText(text);
+            copied = true;
+          } catch {
+            copied = false;
+          }
+        }
+        if (!copied) {
+          const helper = document.createElement("textarea");
+          helper.value = text;
+          helper.setAttribute("readonly", "");
+          helper.className = "visually-hidden";
+          document.body.appendChild(helper);
+          helper.select();
+          copied = document.execCommand("copy");
+          helper.remove();
+        }
+
+        if (copied) {
+          const unfilled = countUnfilledPlaceholders();
+          copyLabel.textContent = "Copied!";
+          if (unfilled > 0) {
+            unresolvedWarning.textContent = `Copied with ${unfilled} unfilled placeholder${unfilled === 1 ? "" : "s"}. Fill them before sending to an AI assistant.`;
+            unresolvedWarning.hidden = false;
+            announce(`Improved prompt copied with ${unfilled} unfilled placeholders.`);
+          } else {
+            unresolvedWarning.hidden = true;
+            announce("Improved prompt copied to clipboard.");
+          }
+          if (copyResetTimer) window.clearTimeout(copyResetTimer);
+          copyResetTimer = window.setTimeout(() => {
+            copyLabel.textContent = "Copy";
+          }, 2000);
+        } else {
+          setError("Could not copy automatically. Select and copy the text manually.");
+        }
+      });
+
+      updateCharCount();
+      checkHealth();
+    })();
+  </script>
+</body>
+</html>

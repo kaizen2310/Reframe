@@ -1,0 +1,256 @@
+{
+  "fingerprint": {
+    "state_a_hash": "9c3d8bcdc5284f97",
+    "state_b_hash": "1b86b5bf48235044",
+    "arm_names": [
+      "full",
+      "naive"
+    ],
+    "judge_provider": "groq",
+    "judge_model": "openai/gpt-oss-120b",
+    "judge_prompt_hash": "fde7d203d57cc887",
+    "seed": 42
+  },
+  "records": [
+    {
+      "id": "q01",
+      "category": "simple_factual",
+      "winner": "tie",
+      "flipped": false,
+      "same_gate_ok": false,
+      "reason": "Both responses correctly state Paris, offering equal accuracy, clarity, and usefulness."
+    },
+    {
+      "id": "q02",
+      "category": "simple_factual",
+      "winner": "naive",
+      "flipped": false,
+      "same_gate_ok": false,
+      "reason": "Response B gives a more accurate, detailed and context‑rich answer while remaining clear and useful."
+    },
+    {
+      "id": "q03",
+      "category": "simple_factual",
+      "winner": "full",
+      "flipped": false,
+      "same_gate_ok": false,
+      "reason": "Response A provides the correct answer plus additional useful context while remaining clear and accurate"
+    },
+    {
+      "id": "q04",
+      "category": "simple_factual",
+      "winner": "naive",
+      "flipped": false,
+      "same_gate_ok": false,
+      "reason": "Response B adds practical context and examples, making it more useful while remaining accurate and clear."
+    },
+    {
+      "id": "q05",
+      "category": "writing",
+      "winner": "tie",
+      "flipped": true,
+      "same_gate_ok": true,
+      "reason": "[Position flip: run1=original, run2=improved] 1) Response A provides a more complete, clearly structured article with detailed causes, impacts, and practical solutions, staying neutral and accessible. | 2) Response A offers clearer structure, concise bullet points, and accessible explanations that best serve a general audience while remaining accurate and comprehensive."
+    },
+    {
+      "id": "q06",
+      "category": "writing",
+      "winner": "full",
+      "flipped": false,
+      "same_gate_ok": true,
+      "reason": "Response B is slightly more complete and clear, offering explicit contact details and a concise apology while covering all required information."
+    },
+    {
+      "id": "q07",
+      "category": "writing",
+      "winner": "full",
+      "flipped": false,
+      "same_gate_ok": true,
+      "reason": "B adds a clear symptom‑check section and concrete, well‑structured habits, giving slightly more practical guidance for both engineers and leads."
+    },
+    {
+      "id": "q08",
+      "category": "writing",
+      "winner": "tie",
+      "flipped": true,
+      "same_gate_ok": true,
+      "reason": "[Position flip: run1=improved, run2=original] 1) Response A stays within the requested length, maintains a humble, genuine tone, thanks the mentor, and avoids unnecessary self‑promotion, making it more useful and appropriately focused. | 2) Response A is a complete, polished LinkedIn post that meets word limit, includes thanks to Priya, and is ready to publish, making it more useful and clear than B's draft with placeholder text."
+    },
+    {
+      "id": "q09",
+      "category": "coding",
+      "winner": "naive",
+      "flipped": false,
+      "same_gate_ok": true,
+      "reason": "Response B gives a more thorough explanation and handles duplicate and order considerations more explicitly, making it more useful and complete despite some subtle ordering nuances."
+    },
+    {
+      "id": "q10",
+      "category": "coding",
+      "winner": "naive",
+      "flipped": false,
+      "same_gate_ok": true,
+      "reason": "Response B adds practical tips (including IP variant origin and a request model) and a clear parameter breakdown, making it marginally more useful and complete while remaining accurate and clear."
+    },
+    {
+      "id": "q11",
+      "category": "coding",
+      "winner": "tie",
+      "flipped": true,
+      "same_gate_ok": false,
+      "reason": "[Position flip: run1=improved, run2=original] 1) Response A adds useful flexibility with json_agg and clarifies alternatives, offering slightly richer guidance while remaining accurate and clear. | 2) Response A gives a direct, accurate query with array_agg for user IDs and clear explanation, matching the request more precisely than B's optional json_agg approach"
+    },
+    {
+      "id": "q12",
+      "category": "coding",
+      "winner": "full",
+      "flipped": false,
+      "same_gate_ok": true,
+      "reason": "Response B adds useful input validation and an optional max_delay while remaining accurate, complete, and clear"
+    },
+    {
+      "id": "q13",
+      "category": "research",
+      "winner": "naive",
+      "flipped": false,
+      "same_gate_ok": true,
+      "reason": "Response B adds concrete cost and emissions figures and clearer quantitative comparisons, enhancing usefulness while maintaining accuracy and completeness."
+    },
+    {
+      "id": "q14",
+      "category": "research",
+      "winner": "full",
+      "flipped": false,
+      "same_gate_ok": true,
+      "reason": "Response A is more comprehensive, includes a comparison table and deeper coverage of concurrency, storage, and memory aspects while remaining clear and accurate"
+    },
+    {
+      "id": "q15",
+      "category": "research",
+      "winner": "tie",
+      "flipped": true,
+      "same_gate_ok": true,
+      "reason": "[Position flip: run1=original, run2=improved] 1) Response A offers a more comprehensive, clearly organized synthesis of recent RCTs/meta‑analyses on 16:8 and 5:2 fasting, covering weight loss, metabolic effects, limitations versus calorie restriction, and safety considerations. | 2) Response A offers a more detailed, clearly structured summary of RCT and meta‑analysis findings, weight‑loss and metabolic outcomes, and methodological limitations relevant to the user's request."
+    },
+    {
+      "id": "q16",
+      "category": "learning",
+      "winner": "full",
+      "flipped": false,
+      "same_gate_ok": true,
+      "reason": "B provides a more complete, clear explanation with call‑stack details and common pitfalls, making it more useful for a beginner."
+    },
+    {
+      "id": "q17",
+      "category": "learning",
+      "winner": "full",
+      "flipped": false,
+      "same_gate_ok": true,
+      "reason": "Response A gives clear analogies, accurate command steps, a comparison table, and practical safety tips, making it more useful, complete, and clear for the target learner."
+    },
+    {
+      "id": "q18",
+      "category": "learning",
+      "winner": "tie",
+      "flipped": true,
+      "same_gate_ok": false,
+      "reason": "[Position flip: run1=original, run2=improved] 1) Response A offers a more thorough, structured explanation with detailed IEEE‑754 breakdown and broader practical mitigation examples, making it more useful and complete. | 2) Response A gives clearer, more directly useful explanations and examples for both languages, includes concrete approximations and Python-specific guidance, making it more helpful for the intermediate user."
+    },
+    {
+      "id": "q19",
+      "category": "planning",
+      "winner": "tie",
+      "flipped": true,
+      "same_gate_ok": true,
+      "reason": "[Position flip: run1=original, run2=improved] 1) A gives a richer, more structured itinerary with detailed daily schedules, cost breakdowns, transport tips, and total budgeting, making it more useful and clearer. | 2) Response A offers a more accurate, thorough itinerary with realistic cost details and extra money‑saving tips, while maintaining clear, well‑structured formatting."
+    },
+    {
+      "id": "q20",
+      "category": "planning",
+      "winner": "full",
+      "flipped": false,
+      "same_gate_ok": true,
+      "reason": "Response A provides a detailed day‑by‑day plan, specific resources, practice problems, and interview strategies, making it more useful, accurate, complete, and clearer."
+    },
+    {
+      "id": "q21",
+      "category": "data",
+      "winner": "tie",
+      "flipped": true,
+      "same_gate_ok": true,
+      "reason": "[Position flip: run1=original, run2=improved] 1) Response A offers a clearer, more detailed, and directly actionable analysis of the churn spike, covering likely causes, specific mitigation steps, and monitoring plans tailored to the described SaaS context. | 2) Response A offers a more thorough, data‑driven diagnosis with clear metrics to examine and concrete, prioritized actions, making it more useful, accurate, and complete."
+    },
+    {
+      "id": "q22",
+      "category": "data",
+      "winner": "full",
+      "flipped": false,
+      "same_gate_ok": true,
+      "reason": "Response B provides a correct, ready‑to‑run script without the invalid pandas argument found in A, making it more accurate and practically useful despite being less extensive."
+    },
+    {
+      "id": "q23",
+      "category": "already_good",
+      "winner": "full",
+      "flipped": false,
+      "same_gate_ok": false,
+      "reason": "A gives more accurate, security‑focused edge cases (e.g., streaming file handling, encoding detection, expansion‑bomb limits, ReDoS avoidance) with clear, correct fixes, while B’s size check reads the whole file into memory and is less precise"
+    },
+    {
+      "id": "q24",
+      "category": "already_good",
+      "winner": "tie",
+      "flipped": true,
+      "same_gate_ok": false,
+      "reason": "[Position flip: run1=tie, run2=original] 1) Both tables meet the word limit, are accurate, clear, and equally useful | 2) A offers slightly clearer, more precise phrasing while fully meeting length constraints."
+    },
+    {
+      "id": "q25",
+      "category": "ambiguous",
+      "winner": "full",
+      "flipped": false,
+      "same_gate_ok": false,
+      "reason": "Response B gives a targeted, detailed 3‑hour study plan and interview checklist directly relevant to a backend engineering interview, whereas A is generic day‑planning."
+    },
+    {
+      "id": "q26",
+      "category": "ambiguous",
+      "winner": "full",
+      "flipped": false,
+      "same_gate_ok": false,
+      "reason": "Response A directly addresses the MemoryError by proposing a streaming solution with ijson, providing clear, accurate, and complete code, whereas Response B merely requests more information."
+    },
+    {
+      "id": "q27",
+      "category": "hinglish",
+      "winner": "full",
+      "flipped": false,
+      "same_gate_ok": true,
+      "reason": "Response A offers more robust error handling, edge‑case safeguards, and clearer step‑by‑step explanations, making it more useful and complete."
+    },
+    {
+      "id": "q28",
+      "category": "hinglish",
+      "winner": "full",
+      "flipped": false,
+      "same_gate_ok": true,
+      "reason": "Response A offers a more detailed, structured, and actionable optimization plan with specific code suggestions and expected outcomes, making it more useful and complete."
+    },
+    {
+      "id": "q29",
+      "category": "hindi",
+      "winner": "naive",
+      "flipped": false,
+      "same_gate_ok": true,
+      "reason": "Response A offers a more complete, well‑structured cover‑letter template with detailed placeholders and clear sections, making it more useful despite being slightly longer than the target."
+    },
+    {
+      "id": "q30",
+      "category": "hinglish",
+      "winner": "tie",
+      "flipped": true,
+      "same_gate_ok": true,
+      "reason": "[Position flip: run1=original, run2=improved] 1) Response A provides a clearer, more accurate and comprehensive comparison with specific data and practical guidance. | 2) Response A offers a more detailed, Hindi‑language, goal‑specific comparison and actionable schedule that directly addresses the user’s habits and acidity concerns."
+    }
+  ]
+}

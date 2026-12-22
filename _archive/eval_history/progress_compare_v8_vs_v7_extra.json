@@ -1,0 +1,192 @@
+{
+  "fingerprint": {
+    "state_a_hash": "029290262fc42ff5",
+    "state_b_hash": "2e57107fc7cc12e2",
+    "arm_names": [
+      "v8",
+      "v7"
+    ],
+    "judge_provider": "groq",
+    "judge_model": "openai/gpt-oss-120b",
+    "judge_prompt_hash": "fde7d203d57cc887",
+    "seed": 42
+  },
+  "records": [
+    {
+      "id": "e01",
+      "category": "writing",
+      "winner": "tie",
+      "flipped": true,
+      "same_gate_ok": true,
+      "reason": "[Position flip: run1=original, run2=improved] 1) Response A offers more useful options and clearer structure while fully meeting the brief | 2) A provides a concise, ready‑to‑use email within the word limit, with a clear single subject line and a concrete result, making it more useful and polished than B's extra options and placeholders."
+    },
+    {
+      "id": "e02",
+      "category": "writing",
+      "winner": "tie",
+      "flipped": true,
+      "same_gate_ok": true,
+      "reason": "[Position flip: run1=improved, run2=original] 1) A stays true to the requested highlights, adds useful contact info, and avoids unnecessary, potentially inaccurate additions. | 2) Response A offers clearer, well‑structured sections (new, improved, fixed) and concise, upbeat language that directly matches the requested highlights, making it more useful and readable for non‑technical users."
+    },
+    {
+      "id": "e03",
+      "category": "writing",
+      "winner": "tie",
+      "flipped": true,
+      "same_gate_ok": true,
+      "reason": "[Position flip: run1=improved, run2=original] 1) Response A offers a slightly more polished, thorough message with clearer placeholders and richer language while covering all required elements. | 2) Response A is more concise and maintains a professional, neutral tone while fully covering all necessary elements."
+    },
+    {
+      "id": "e04",
+      "category": "writing",
+      "winner": "tie",
+      "flipped": true,
+      "same_gate_ok": true,
+      "reason": "[Position flip: run1=tie, run2=original] 1) Both responses are equally useful, accurate, complete, and clear as short README intros for snapenv | 2) A mentions the Python basis and delivers a concise, clear intro with relevant bullets, making it more useful and on‑point."
+    },
+    {
+      "id": "e05",
+      "category": "coding",
+      "winner": "tie",
+      "flipped": true,
+      "same_gate_ok": true,
+      "reason": "[Position flip: run1=original, run2=improved] 1) Response A offers a slightly more thorough, flexible solution with clearer input validation, comprehensive examples, and detailed explanation, making it more useful and complete. | 2) Response A offers clearer, more complete documentation, stricter input validation matching the request, and well‑structured examples, making it more useful and accurate."
+    },
+    {
+      "id": "e06",
+      "category": "coding",
+      "winner": "v8",
+      "flipped": false,
+      "same_gate_ok": true,
+      "reason": "B directly answers the request without adding unnecessary assumptions, providing a correct, concise query that matches the specified schema and requirements."
+    },
+    {
+      "id": "e07",
+      "category": "coding",
+      "winner": "v7",
+      "flipped": false,
+      "same_gate_ok": true,
+      "reason": "Response A provides a more accurate and generally applicable solution, correctly handling all characters while preserving order, and includes clear examples and explanations"
+    },
+    {
+      "id": "e08",
+      "category": "coding",
+      "winner": "v7",
+      "flipped": false,
+      "same_gate_ok": true,
+      "reason": "B targets only the required POST routes, includes essential proxy settings and production notes, and presents a clear, concise implementation"
+    },
+    {
+      "id": "e09",
+      "category": "coding",
+      "winner": "v7",
+      "flipped": false,
+      "same_gate_ok": true,
+      "reason": "Response B provides a more accurate, complete regex that correctly matches both inline markdown links and bare URLs, handles nested parentheses and trailing punctuation, and includes clear, well‑commented Python code"
+    },
+    {
+      "id": "e10",
+      "category": "research",
+      "winner": "v7",
+      "flipped": false,
+      "same_gate_ok": true,
+      "reason": "Response B offers slightly more thorough pros/cons and clearer summarization, making it marginally more complete and easier to digest."
+    },
+    {
+      "id": "e11",
+      "category": "research",
+      "winner": "tie",
+      "flipped": true,
+      "same_gate_ok": true,
+      "reason": "[Position flip: run1=improved, run2=original] 1) Response A provides a more thorough, well-structured analysis covering payload size, caching, error handling, tooling overhead, and clear recommendation, making it more useful and complete. | 2) Response A offers a more detailed, structured analysis—including battery/CPU impact, offline handling, and a clear decision guide—making it more useful, accurate, and clearer for the user."
+    },
+    {
+      "id": "e12",
+      "category": "research",
+      "winner": "v8",
+      "flipped": false,
+      "same_gate_ok": true,
+      "reason": "Response B offers a broader, well‑structured evidence summary, compares standing desks with other back‑pain interventions, and gives clear, actionable guidelines, making it more useful and complete while remaining accurate."
+    },
+    {
+      "id": "e13",
+      "category": "learning",
+      "winner": "tie",
+      "flipped": true,
+      "same_gate_ok": true,
+      "reason": "[Position flip: run1=improved, run2=original] 1) Response A is more comprehensive with side‑by‑side sync/async examples, clearer structure and more detailed pitfalls, making it more useful and complete | 2) Response A gives a clearer analogy, more detailed code example with varied delays and expected output, and explicitly explains coroutine objects, making it more useful and complete while staying accurate."
+    },
+    {
+      "id": "e14",
+      "category": "learning",
+      "winner": "tie",
+      "flipped": true,
+      "same_gate_ok": true,
+      "reason": "[Position flip: run1=improved, run2=original] 1) Response A gives a clear analogy, detailed HTTPS walk‑through, and extra but accurate context (RSA, pitfalls) without unnecessary math, making it more useful and complete. | 2) A offers a clearer, well‑structured explanation with the requested analogy and HTTPS flow without unnecessary technical detail, making it more useful and accessible."
+    },
+    {
+      "id": "e15",
+      "category": "learning",
+      "winner": "tie",
+      "flipped": true,
+      "same_gate_ok": true,
+      "reason": "[Position flip: run1=original, run2=improved] 1) Response A gives clearer intuition, accurate Python examples for all requested complexities, and thorough explanations of common pitfalls, making it more useful and complete. | 2) Response A offers a clearer, more structured explanation with concrete Python examples for each requested complexity, covers all key concepts and pitfalls, and is more complete and pedagogically focused."
+    },
+    {
+      "id": "e16",
+      "category": "planning",
+      "winner": "tie",
+      "flipped": true,
+      "same_gate_ok": true,
+      "reason": "[Position flip: run1=original, run2=improved] 1) A gives a more detailed, realistic schedule covering the full weekend, clear transport timing and budget‑aligned suggestions. | 2) Response A offers a more detailed, organized itinerary with transport options, budget‑friendly accommodation, practical tips, and clearer timing, making it more useful and complete."
+    },
+    {
+      "id": "e17",
+      "category": "analysis",
+      "winner": "v8",
+      "flipped": false,
+      "same_gate_ok": true,
+      "reason": "Response A offers a more thorough, structured comparison with concrete hardware suggestions and actionable advice, making it more useful despite minor price‑feasibility concerns"
+    },
+    {
+      "id": "e18",
+      "category": "data",
+      "winner": "tie",
+      "flipped": true,
+      "same_gate_ok": true,
+      "reason": "[Position flip: run1=original, run2=improved] 1) Response A offers a more thorough, well‑structured plan with detailed checklist, risk mitigation, and clearer guidance, making it more useful and complete while remaining accurate. | 2) Response A offers a slightly more precise sample‑size estimate, clearer step‑by‑step rollout and post‑test guidance, and richer guardrail metrics, making it more useful and complete."
+    },
+    {
+      "id": "e19",
+      "category": "hinglish",
+      "winner": "tie",
+      "flipped": true,
+      "same_gate_ok": true,
+      "reason": "[Position flip: run1=original, run2=improved] 1) Response A gives a richer, more detailed explanation with clear analogies, fuller coverage of portability, isolation, and practical Python/Docker tips, making it more useful and complete for a beginner. | 2) Response A offers clearer analogies, more detailed architecture and isolation explanations, and specific Python‑focused tips, making it slightly more useful and complete for a beginner."
+    },
+    {
+      "id": "e20",
+      "category": "hinglish",
+      "winner": "v7",
+      "flipped": false,
+      "same_gate_ok": true,
+      "reason": "B provides a more complete, concrete resume outline and clearer section‑by‑section guidance, making it more directly useful"
+    },
+    {
+      "id": "e21",
+      "category": "hindi",
+      "winner": "tie",
+      "flipped": true,
+      "same_gate_ok": true,
+      "reason": "[Position flip: run1=original, run2=improved] 1) Response A offers a more complete, structured and clear template with extra useful details like return day and contact info | 2) Response A directly addresses the manager and cleanly covers all required points, making it slightly more useful and appropriate."
+    },
+    {
+      "id": "e22",
+      "category": "hindi",
+      "winner": "tie",
+      "flipped": true,
+      "same_gate_ok": true,
+      "reason": "[Position flip: run1=original, run2=improved] 1) Response A offers a more detailed, practical budget breakdown and step‑by‑step guidance that directly matches the user’s income and needs, making it more useful and complete while remaining clear and accurate. | 2) Response A offers clearer, more precise budgeting steps, concrete percentage allocations, specific emergency‑fund target, and well‑structured guidance, making it more useful and complete."
+    }
+  ]
+}
