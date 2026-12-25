@@ -1,7 +1,14 @@
 # Reframe
 
-Reframe turns a rough request into a clear, structured prompt for an AI assistant.
-It does not answer the original request.
+> Turn a rough request into a clear, structured prompt without answering it.
+
+Reframe helps you get better results from AI assistants by surfacing missing context,
+asking clarifying questions when needed, and shaping a prompt around your goal. It runs
+locally, supports Gemini, Groq, Mistral, and Ollama, and keeps prompt creation separate
+from answer generation.
+
+[Quick Start](#quick-start) | [Features](#features) | [API](#api) |
+[Deployment](#deployment)
 
 Built with FastAPI, Pydantic, OpenAI-compatible LLM APIs, and a dependency-free vanilla
 HTML/CSS/JavaScript frontend.
@@ -425,3 +432,7 @@ render.yaml               Render deployment definition
 
 Issues and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) for setup,
 test, evaluation, and review guidance.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
